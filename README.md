@@ -2,6 +2,10 @@
 
 [![npm](https://img.shields.io/npm/v/dither-moon)](https://www.npmjs.com/package/dither-moon) [![tests](https://github.com/KanuSaru/dither-moon/actions/workflows/tests.yml/badge.svg)](https://github.com/KanuSaru/dither-moon/actions/workflows/tests.yml)
 
+English · [Español](README.es.md)
+
+See tonight's Moon: **[dither-moon.erickdonado.com](https://dither-moon.erickdonado.com)**
+
 The Moon at its real phase, right now, drawn as 1-bit dithered pixel art.
 
 - **A tag for any web page**: `<dither-moon>`, one script, no build step. Works on Neocities, Nekoweb, GitHub Pages or anywhere else.
@@ -126,7 +130,7 @@ npm test         # phase accuracy against eclipse dates
 npm run build    # dist/dither-moon.js
 ```
 
-Open `demo/index.html` to see it.
+Open `demo/index.html` to see it, or the live demo at [dither-moon.erickdonado.com](https://dither-moon.erickdonado.com).
 
 ## Credits
 
