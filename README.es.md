@@ -4,7 +4,7 @@
 
 [English](README.md) · Español
 
-Mira la Luna de esta noche: **[dither-moon.erickdonado.com](https://dither-moon.erickdonado.com)**
+Mira la Luna de esta noche: **[moon.erickdonado.com](https://moon.erickdonado.com)**
 
 La Luna en su fase real, ahora mismo, dibujada en pixel art de 1 bit con tramado (dithering).
 
@@ -130,7 +130,7 @@ npm test         # precisión de las fases comparada con fechas de eclipses, y l
 npm run build    # dist/dither-moon.js
 ```
 
-Abre `demo/index.html` para verla, o la demo en vivo en [dither-moon.erickdonado.com](https://dither-moon.erickdonado.com).
+Abre `demo/index.html` para verla, o la demo en vivo en [moon.erickdonado.com](https://moon.erickdonado.com).
 
 ## Créditos
 

@@ -4,7 +4,7 @@
 
 English · [Español](README.es.md)
 
-See tonight's Moon: **[dither-moon.erickdonado.com](https://dither-moon.erickdonado.com)**
+See tonight's Moon: **[moon.erickdonado.com](https://moon.erickdonado.com)**
 
 The Moon at its real phase, right now, drawn as 1-bit dithered pixel art.
 
@@ -130,7 +130,7 @@ npm test         # phase accuracy against eclipse dates, and the tag and React c
 npm run build    # dist/dither-moon.js
 ```
 
-Open `demo/index.html` to see it, or the live demo at [dither-moon.erickdonado.com](https://dither-moon.erickdonado.com).
+Open `demo/index.html` to see it, or the live demo at [moon.erickdonado.com](https://moon.erickdonado.com).
 
 ## Credits
 
