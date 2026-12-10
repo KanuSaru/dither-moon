@@ -126,7 +126,7 @@ python3 scripts/build-nasa-data.py lroc_color_poles_2k.jpg ldem_3_8bit.jpg
 ## Development
 
 ```bash
-npm test         # phase accuracy against eclipse dates
+npm test         # phase accuracy against eclipse dates, and the tag and React component on a test page
 npm run build    # dist/dither-moon.js
 ```
 
