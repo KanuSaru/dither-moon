@@ -57,3 +57,26 @@ test("createMoon takes updates and can be destroyed", async () => {
   moon.destroy();
   canvas.remove();
 });
+
+test("with latitude and longitude, the caption says when it rises and sets", async () => {
+  const place = { latitude: 4.71, longitude: -74.07 };
+  document.body.innerHTML = `<dither-moon surface="procedural" date="${DATE}" info latitude="4.71" longitude="-74.07"></dither-moon>`;
+  const el = document.querySelector("dither-moon");
+  await tick(20);
+  const line = () => el.shadowRoot.querySelector("[part=info]").children[3];
+  assert.equal(line().textContent, moonInfo(DATE, "en", place).times);
+  assert.match(line().textContent, /^(Rises|Sets) /);
+  el.setAttribute("latitude", "north");
+  assert.equal(line().textContent, "", "not a place: no line");
+  el.remove();
+
+  const box = document.createElement("div");
+  document.body.append(box);
+  const root = createRoot(box);
+  await act(() => root.render(createElement(DitherMoon, { surface: "procedural", date: DATE, info: true, ...place })));
+  assert.equal(box.querySelector(".dither-moon-times").textContent, moonInfo(DATE, "en", place).times);
+  await act(() => root.render(createElement(DitherMoon, { surface: "procedural", date: DATE, info: true })));
+  assert.equal(box.querySelector(".dither-moon-times"), null);
+  await act(() => root.unmount());
+  box.remove();
+});

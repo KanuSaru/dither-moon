@@ -10,7 +10,7 @@ La Luna en su fase real, ahora mismo, dibujada en pixel art de 1 bit con tramado
 
 - **Una etiqueta para cualquier página web**: `<dither-moon>`, un solo script, sin paso de compilación. Funciona en Neocities, Nekoweb, GitHub Pages o donde sea.
 - **Un componente de React**: `<DitherMoon />`, solo en el cliente, funciona en Next.js.
-- **Solo las cuentas de la fase**: `moonPhase()`, `nextFullMoon()`, `nextNewMoon()`. Sin dependencias.
+- **Solo las cuentas de la fase**: `moonPhase()`, `nextFullMoon()`, `nextNewMoon()`, y `moonTimes()` para la salida y puesta de la Luna. Sin dependencias.
 
 La superficie es el mapa de la Luna de la NASA, así que aparecen los mares y cráteres reales, y el relieve de los cráteres atrapa la luz a lo largo de la línea de sombra. La fase sale de las posiciones del Sol y la Luna, no de un mes promedio: las lunas nuevas y llenas caen a pocos minutos de las horas publicadas (ver `test/`).
 
@@ -24,7 +24,7 @@ La superficie es el mapa de la Luna de la NASA, así que aparecen los mares y cr
 
 Dale tamaño con `width` en CSS; se mantiene cuadrada. Los píxeles toman el `color` CSS del elemento.
 
-Ese script pesa 47 KB, y 34 KB son el mapa de la Luna de la NASA. `dist/dither-moon.lite.js` (13 KB) lo deja fuera: todo lo demás funciona igual, pero la superficie siempre es la inventada (`surface="procedural"`, que cambia con `seed`), salvo que le pases tu propio mapa a `DitherMoon.createMoon`.
+Ese script pesa 49 KB, y 34 KB son el mapa de la Luna de la NASA. `dist/dither-moon.lite.js` (15 KB) lo deja fuera: todo lo demás funciona igual, pero la superficie siempre es la inventada (`surface="procedural"`, que cambia con `seed`), salvo que le pases tu propio mapa a `DitherMoon.createMoon`.
 
 Agrega `info` para mostrar debajo la fase, cuánto está iluminada y la próxima luna llena:
 
@@ -34,6 +34,13 @@ Agrega `info` para mostrar debajo la fase, cuánto está iluminada y la próxima
 
 <dither-moon info style="width: 200px"></dither-moon>
 <!-- Waning gibbous · 73% lit · Full moon in 25 days -->
+```
+
+Dale un lugar y también dice cuándo sale y se pone la Luna ahí hoy, en la zona horaria del visitante:
+
+```html
+<dither-moon info lang="es" latitude="4.71" longitude="-74.07"></dither-moon>
+<!-- … · Se pone 6:31 · sale 18:46 -->
 ```
 
 El texto usa la fuente y el color de la página. Sin `lang` sigue el idioma de la página (inglés o español). Dale estilo con `dither-moon::part(info) { … }`.
@@ -53,7 +60,7 @@ import { DitherMoon } from "dither-moon/react";
 ## Solo la fase
 
 ```js
-import { moonPhase, nextFullMoon, nextNewMoon, nextPhase } from "dither-moon";
+import { moonPhase, nextFullMoon, nextNewMoon, nextPhase, moonTimes } from "dither-moon";
 
 moonPhase();             // ahora
 moonPhase("2026-12-24"); // cualquier fecha
@@ -67,11 +74,22 @@ nextNewMoon();           // Date
 nextPhase(0.25);         // próximo cuarto creciente (0 nueva, 0.25 cuarto creciente, 0.5 llena, 0.75 cuarto menguante)
 ```
 
-Para un texto propio, `moonInfo()` da las mismas tres líneas como texto:
+La salida y la puesta de la Luna en un día (de medianoche a medianoche en la zona horaria del dispositivo), con un par de minutos de diferencia con los almanaques como mucho. La latitud norte y la longitud este son positivas:
+
+```js
+moonTimes(new Date(), 4.71, -74.07);
+// { rise: Date, set: Date, alwaysUp: false, alwaysDown: false }
+```
+
+Una fecha escrita como `"2026-12-24"` es ese día donde está el dispositivo. Algunos días una de las dos no ocurre (`null`), y muy al norte o al sur la Luna puede quedarse arriba o abajo todo el día.
+
+Para un texto propio, `moonInfo()` da las mismas líneas como texto, y con un lugar, también `times`:
 
 ```js
 moonInfo(new Date(), "es");
 // { phase: "Gibosa menguante", lit: "73% iluminada", next: "Luna llena en 25 días" }
+moonInfo(new Date(), "es", { latitude: 4.71, longitude: -74.07 }).times;
+// "Se pone 6:31 · sale 18:46"
 ```
 
 `phaseIndex` va de 0 a 7 (luna nueva, luna creciente, cuarto creciente, gibosa creciente, luna llena, gibosa menguante, cuarto menguante, luna menguante), útil para traducir el nombre. `PHASE_NAMES` tiene los nombres en inglés.
@@ -98,6 +116,7 @@ Como atributos de la etiqueta (`pixel-size="4"`), props en React (`pixelSize={4}
 | `interactive` | `true` | Arrastra (o usa las flechas) para girar la Luna y ver la cara oculta. `false` para desactivarlo. |
 | `info` | apagado | Muestra debajo de la imagen la fase, el % iluminado y la próxima luna llena. |
 | `lang` | idioma de la página | Idioma del texto: `en` o `es`. |
+| `latitude`, `longitude` | ninguno | Con `info`, también cuándo sale y se pone la Luna ahí hoy. |
 | `settle` | `6` | Segundos después de soltarla antes de que vuelva despacio a la cara que mira a la Tierra. `0` la deja donde la dejaste. |
 
 La animación se pausa cuando la Luna está fuera de la pantalla o la pestaña está oculta.

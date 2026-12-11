@@ -158,3 +158,76 @@ export function nextPhase(cycle, after) {
 export const nextFullMoon = (after) => nextPhase(0.5, after);
 /** @param {Date | string | number} [after] */
 export const nextNewMoon = (after) => nextPhase(0, after);
+
+// ---- moonrise and moonset
+
+/** Days since J2000.0 */
+const daysJ2000 = (ms) => ms / DAY_MS + 2440587.5 - 2451545.0;
+
+/**
+ * How high the Moon's upper edge is over the horizon, in degrees, seen from a place at a
+ * moment, counting the air's bending of light (34′) and the Moon's size and parallax.
+ */
+function moonHeight(ms, lat, lon) {
+  const T = centuries(ms);
+  const p = positions(T);
+  const eps = 23.439291 - 0.0130042 * T; // tilt of Earth's axis
+  // ecliptic to equatorial
+  const ra = Math.atan2(sin(p.moonLon) * cos(eps) - Math.tan(p.moonLat * DEG) * sin(eps), cos(p.moonLon)) / DEG;
+  const dec = Math.asin(sin(p.moonLat) * cos(eps) + cos(p.moonLat) * sin(eps) * sin(p.moonLon)) / DEG;
+  const sidereal = wrap360(280.46061837 + 360.98564736629 * daysJ2000(ms) + lon);
+  const hourAngle = sidereal - ra;
+  const alt = Math.asin(sin(lat) * sin(dec) + cos(lat) * cos(dec) * cos(hourAngle)) / DEG;
+  const parallax = Math.asin(6378.14 / p.moonKm) / DEG;
+  const radius = 0.2725 * parallax; // the Moon's apparent radius
+  // the standard rise/set altitude: parallax lowers the Moon, refraction and its upper edge raise it
+  return alt - parallax * Math.cos(alt * DEG) + radius + 34 / 60;
+}
+
+/**
+ * When the Moon rises and sets on the day of `date` (midnight to midnight in this device's
+ * time zone; a "YYYY-MM-DD" string is that day there), seen from a place. Within a couple of
+ * minutes of the almanacs.
+ * @param {Date | string | number | null} date default: today
+ * @param {number} latitude degrees, north positive
+ * @param {number} longitude degrees, east positive
+ * @returns {{ rise: Date | null, set: Date | null, alwaysUp: boolean, alwaysDown: boolean }}
+ */
+export function moonTimes(date, latitude, longitude) {
+  const lat = Number(latitude), lon = Number(longitude);
+  if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) {
+    throw new RangeError(`dither-moon: not a place on Earth: ${latitude}, ${longitude}`);
+  }
+  // "2026-12-24" means that day where the device is (JavaScript would read it as UTC midnight,
+  // which is the day before anywhere west of Greenwich)
+  const ymd = typeof date === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
+  const day = ymd ? new Date(+ymd[1], +ymd[2] - 1, +ymd[3]) : toDate(date);
+  if (ymd && (day.getMonth() !== +ymd[2] - 1 || day.getDate() !== +ymd[3])) throw new TypeError(`dither-moon: not a valid date: ${date}`);
+  const start = new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
+  const end = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1).getTime(); // 23 or 25 hours when the clocks change
+  const h = (t) => moonHeight(t, lat, lon);
+  const STEP = 10 * 60_000; // the Moon can't rise and set within ten minutes
+  let rise = null, set = null;
+  let t0 = start, h0 = h(t0);
+  const up = h0 > 0;
+  let everUp = up;
+  while (t0 < end && (!rise || !set)) {
+    const t1 = Math.min(t0 + STEP, end), h1 = h(t1);
+    if (h1 > 0) everUp = true;
+    if ((h0 <= 0) !== (h1 <= 0)) {
+      // halve the step until it's within a second
+      let a = t0, b = t1, ha = h0;
+      while (b - a > 1000) {
+        const m = (a + b) / 2, hm = h(m);
+        if ((ha <= 0) === (hm <= 0)) [a, ha] = [m, hm];
+        else b = m;
+      }
+      const at = new Date(Math.round((a + b) / 2));
+      if (h0 <= 0 && !rise) rise = at;
+      else if (h0 > 0 && !set) set = at;
+    }
+    t0 = t1;
+    h0 = h1;
+  }
+  return { rise, set, alwaysUp: !rise && !set && up, alwaysDown: !rise && !set && !everUp };
+}
