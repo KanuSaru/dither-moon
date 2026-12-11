@@ -24,6 +24,8 @@ La superficie es el mapa de la Luna de la NASA, así que aparecen los mares y cr
 
 Dale tamaño con `width` en CSS; se mantiene cuadrada. Los píxeles toman el `color` CSS del elemento.
 
+Ese script pesa 47 KB, y 34 KB son el mapa de la Luna de la NASA. `dist/dither-moon.lite.js` (13 KB) lo deja fuera: todo lo demás funciona igual, pero la superficie siempre es la inventada (`surface="procedural"`, que cambia con `seed`), salvo que le pases tu propio mapa a `DitherMoon.createMoon`.
+
 Agrega `info` para mostrar debajo la fase, cuánto está iluminada y la próxima luna llena:
 
 ```html

@@ -26,10 +26,14 @@ const DEFAULTS = {
   container: null, // element whose width sets the size; default: the canvas's parent
 };
 
-/** Load a named surface. "nasa" is loaded on demand, so it costs nothing until used. */
+/**
+ * Load a named surface. "nasa" is loaded on demand, so it costs nothing until used.
+ * dist/dither-moon.lite.js is built with __DITHER_MOON_LITE__ set, which leaves the map
+ * out of it altogether: there "nasa" is the procedural moon.
+ */
 async function resolveSurface(surface, seed, relief) {
   if (surface && typeof surface === "object") return mapSampler(surface, 0.05 * relief);
-  if (surface === "nasa") {
+  if (!globalThis.__DITHER_MOON_LITE__ && surface === "nasa") {
     const { loadNasaSurface } = await import("./nasa.js");
     return mapSampler(await loadNasaSurface(), 0.05 * relief);
   }

@@ -24,6 +24,8 @@ The surface is NASA's map of the Moon, so the real seas and craters show up, and
 
 Size it with CSS `width`; it stays square. The pixels take the element's CSS `color`.
 
+That script is 47 KB, and 34 KB of it is NASA's map of the Moon. `dist/dither-moon.lite.js` (13 KB) leaves the map out: everything else works the same, but the surface is always the invented one (`surface="procedural"`, varied with `seed`), unless you pass your own map to `DitherMoon.createMoon`.
+
 Add `info` to show the phase, how much is lit and the next full moon under it:
 
 ```html

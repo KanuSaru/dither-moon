@@ -15,6 +15,7 @@
       "default": "./src/react.js"
     },
     "./dist/dither-moon.js": "./dist/dither-moon.js",
+    "./dist/dither-moon.lite.js": "./dist/dither-moon.lite.js",
     "./package.json": "./package.json"
   },
   "files": [
@@ -23,11 +24,12 @@
   ],
   "sideEffects": [
     "./src/browser.js",
-    "./dist/dither-moon.js"
+    "./dist/dither-moon.js",
+    "./dist/dither-moon.lite.js"
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
-    "build": "esbuild src/browser.js --bundle --format=iife --minify --target=es2020 --legal-comments=none --outfile=dist/dither-moon.js",
+    "build": "esbuild src/browser.js --bundle --format=iife --minify --target=es2020 --legal-comments=none --define:globalThis.__DITHER_MOON_LITE__=false --outfile=dist/dither-moon.js && esbuild src/browser.js --bundle --format=iife --minify --target=es2020 --legal-comments=none --define:globalThis.__DITHER_MOON_LITE__=true --outfile=dist/dither-moon.lite.js",
     "prepublishOnly": "npm test && npm run build && git diff --exit-code -- dist"
   },
   "peerDependencies": {
