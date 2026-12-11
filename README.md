@@ -10,7 +10,7 @@ The Moon at its real phase, right now, drawn as 1-bit dithered pixel art.
 
 - **A tag for any web page**: `<dither-moon>`, one script, no build step. Works on Neocities, Nekoweb, GitHub Pages or anywhere else.
 - **A React component**: `<DitherMoon />`, client-only, works in Next.js.
-- **The phase math on its own**: `moonPhase()`, `nextFullMoon()`, `nextNewMoon()`. No dependencies.
+- **The phase math on its own**: `moonPhase()`, `nextFullMoon()`, `nextNewMoon()`, and `moonTimes()` for moonrise and moonset. No dependencies.
 
 The surface is NASA's map of the Moon, so the real seas and craters show up, and crater relief catches the light along the shadow line. The phase comes from the positions of the Sun and the Moon, not an average month: new and full moons land within a few minutes of the published times (see `test/`).
 
@@ -24,7 +24,7 @@ The surface is NASA's map of the Moon, so the real seas and craters show up, and
 
 Size it with CSS `width`; it stays square. The pixels take the element's CSS `color`.
 
-That script is 47 KB, and 34 KB of it is NASA's map of the Moon. `dist/dither-moon.lite.js` (13 KB) leaves the map out: everything else works the same, but the surface is always the invented one (`surface="procedural"`, varied with `seed`), unless you pass your own map to `DitherMoon.createMoon`.
+That script is 49 KB, and 34 KB of it is NASA's map of the Moon. `dist/dither-moon.lite.js` (15 KB) leaves the map out: everything else works the same, but the surface is always the invented one (`surface="procedural"`, varied with `seed`), unless you pass your own map to `DitherMoon.createMoon`.
 
 Add `info` to show the phase, how much is lit and the next full moon under it:
 
@@ -34,6 +34,13 @@ Add `info` to show the phase, how much is lit and the next full moon under it:
 
 <dither-moon info lang="es" style="width: 200px"></dither-moon>
 <!-- Gibosa menguante · 73% iluminada · Luna llena en 25 días -->
+```
+
+Give it a place and it also says when the Moon rises and sets there today, in the visitor's time zone:
+
+```html
+<dither-moon info latitude="4.71" longitude="-74.07"></dither-moon>
+<!-- … · Rises 6:46 PM · sets 6:31 AM -->
 ```
 
 The caption uses the page's font and color. Without `lang` it follows the page's language (English or Spanish). Style it with `dither-moon::part(info) { … }`.
@@ -53,7 +60,7 @@ import { DitherMoon } from "dither-moon/react";
 ## Just the phase
 
 ```js
-import { moonPhase, nextFullMoon, nextNewMoon, nextPhase } from "dither-moon";
+import { moonPhase, nextFullMoon, nextNewMoon, nextPhase, moonTimes } from "dither-moon";
 
 moonPhase();            // now
 moonPhase("2026-12-24"); // any date
@@ -67,11 +74,22 @@ nextNewMoon();           // Date
 nextPhase(0.25);         // next first quarter (0 new, 0.25 first quarter, 0.5 full, 0.75 last quarter)
 ```
 
-For a caption of your own, `moonInfo()` gives the same three lines as text:
+Moonrise and moonset for a day (midnight to midnight in the device's time zone), within a couple of minutes of the almanacs. Latitude north and longitude east are positive:
+
+```js
+moonTimes(new Date(), 4.71, -74.07);
+// { rise: Date, set: Date, alwaysUp: false, alwaysDown: false }
+```
+
+A date written as `"2026-12-24"` means that day where the device is. On some days one of them doesn't happen (`null`), and far north or south the Moon can stay up or down all day.
+
+For a caption of your own, `moonInfo()` gives the same lines as text, and with a place, `times` too:
 
 ```js
 moonInfo(new Date(), "es");
 // { phase: "Gibosa menguante", lit: "73% iluminada", next: "Luna llena en 25 días" }
+moonInfo(new Date(), "en", { latitude: 4.71, longitude: -74.07 }).times;
+// "Sets 6:31 AM · rises 6:46 PM"
 ```
 
 `phaseIndex` runs 0–7 (new, waxing crescent, first quarter, waxing gibbous, full, waning gibbous, last quarter, waning crescent), handy for translating the name. `PHASE_NAMES` has the English ones.
@@ -98,6 +116,7 @@ As attributes on the tag (`pixel-size="4"`), props in React (`pixelSize={4}`), o
 | `interactive` | `true` | Drag (or use arrow keys) to turn the Moon and see the far side. `false` to turn it off. |
 | `info` | off | Show the phase, % lit and next full moon under the image. |
 | `lang` | page language | Caption language: `en` or `es`. |
+| `latitude`, `longitude` | none | With `info`, also when the Moon rises and sets there today. |
 | `settle` | `6` | Seconds after letting go before it eases back to the side that faces Earth. `0` keeps it where you left it. |
 
 Animation pauses when the Moon is off screen or the tab is hidden.

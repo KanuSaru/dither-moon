@@ -3,10 +3,12 @@
 //   <dither-moon style="width: 240px; color: #e7e2d6"></dither-moon>
 //
 // Attributes: date, color, pixel-size, surface, drift, speed, stars, fps,
-// seed, relief, hemisphere, motion, label, interactive, settle, info, lang. All optional.
+// seed, relief, hemisphere, motion, label, interactive, settle, info, lang, latitude,
+// longitude. All optional.
 //
-//   info   show the phase, % lit and next full moon under the image
-//   lang   "en" or "es" for the caption; defaults to the page's language
+//   info                 show the phase, % lit and next full moon under the image
+//   lang                 "en" or "es" for the caption; defaults to the page's language
+//   latitude, longitude  with info, also when the Moon rises and sets there today
 
 import { createMoon } from "./render.js";
 import { moonInfo } from "./info.js";
@@ -34,7 +36,7 @@ const NUMERIC = new Set(["speed", "stars", "fps", "seed", "relief", "settle"]);
 const Base = typeof HTMLElement === "undefined" ? class {} : HTMLElement;
 
 export class DitherMoonElement extends Base {
-  static observedAttributes = [...Object.keys(ATTRS), "info", "lang"];
+  static observedAttributes = [...Object.keys(ATTRS), "info", "lang", "latitude", "longitude"];
 
   connectedCallback() {
     if (!this.shadowRoot) {
@@ -42,8 +44,8 @@ export class DitherMoonElement extends Base {
       root.innerHTML =
         "<style>:host{display:block}canvas{display:block;max-width:100%}" +
         "[part=info]{margin:.6em 0 0;font:inherit;font-size:.875em;line-height:1.35}" +
-        "[part=info] span{display:block}[part=info] span:first-child{font-weight:600}</style>" +
-        '<canvas></canvas><p part="info" hidden><span></span><span></span><span></span></p>';
+        "[part=info] span{display:block}[part=info] span:first-child{font-weight:600}[part=info] span:empty{display:none}</style>" +
+        '<canvas></canvas><p part="info" hidden><span></span><span></span><span></span><span></span></p>';
     }
     this.moon = createMoon(this.shadowRoot.querySelector("canvas"), { ...this.#options(), container: this });
     this.#refreshInfo();
@@ -73,15 +75,23 @@ export class DitherMoonElement extends Base {
     const on = this.hasAttribute("info") && this.getAttribute("info") !== "false";
     box.hidden = !on;
     const date = this.getAttribute("date");
-    const info = moonInfo(date || undefined, this.#lang());
+    const info = moonInfo(date || undefined, this.#lang(), this.#place());
     if (on) {
-      const [a, b, c] = box.children;
+      const [a, b, c, d] = box.children;
       a.textContent = info.phase;
       b.textContent = info.lit;
       c.textContent = info.next;
+      d.textContent = info.times || "";
     }
     // describe the image in the caption's language too, unless a label was given
     if (!this.getAttribute("label")) this.moon?.update({ label: `${info.phase}, ${info.lit}` });
+  }
+
+  /** latitude and longitude, when both are there and make a place on Earth */
+  #place() {
+    const lat = Number(this.getAttribute("latitude")), lon = Number(this.getAttribute("longitude"));
+    const given = this.getAttribute("latitude") && this.getAttribute("longitude");
+    return given && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { latitude: lat, longitude: lon } : undefined;
   }
 
   /** The phase currently shown (see moonPhase). */

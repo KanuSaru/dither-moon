@@ -26,6 +26,23 @@ export declare function nextPhase(cycle: number, after?: DateInput): Date;
 export declare function nextFullMoon(after?: DateInput): Date;
 export declare function nextNewMoon(after?: DateInput): Date;
 
+export interface MoonTimes {
+  /** when it comes over the horizon that day, or null if it doesn't */
+  rise: Date | null;
+  /** when it goes below the horizon that day, or null if it doesn't */
+  set: Date | null;
+  /** no rise or set, and up the whole day (far north or south) */
+  alwaysUp: boolean;
+  /** no rise or set, and down the whole day */
+  alwaysDown: boolean;
+}
+/**
+ * When the Moon rises and sets on the day of `date` (midnight to midnight in this device's
+ * time zone; a "YYYY-MM-DD" string is that day there), seen from a place: latitude north
+ * positive, longitude east positive.
+ */
+export declare function moonTimes(date: DateInput | null | undefined, latitude: number, longitude: number): MoonTimes;
+
 /** Equirectangular grayscale maps, 0–255: longitude -180..180 left to right, latitude 90..-90 top to bottom. */
 export interface MoonMap {
   width: number;
@@ -78,7 +95,12 @@ export interface MoonController {
 }
 
 /** Short lines for a caption: phase name, % lit, next full moon. Languages: "en", "es". */
-export declare function moonInfo(date?: DateInput, lang?: string): { phase: string; lit: string; next: string };
+/** With a place, `times` says when the Moon rises and sets there that day. */
+export declare function moonInfo(
+  date?: DateInput,
+  lang?: string,
+  place?: { latitude: number; longitude: number },
+): { phase: string; lit: string; next: string; times?: string };
 export declare const INFO_LANGUAGES: readonly string[];
 
 export declare function createMoon(canvas: HTMLCanvasElement, options?: MoonOptions): MoonController;

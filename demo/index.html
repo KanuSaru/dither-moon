@@ -3,145 +3,322 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>dither-moon</title>
-<meta name="description" content="The Moon at its real phase, drawn as 1-bit dithered pixel art.">
+<title>dither-moon: the Moon at its real phase, in 1-bit</title>
+<meta name="description" content="The Moon at its real phase, drawn as 1-bit dithered pixel art. A tag for any web page, a React component, and the phase math on its own.">
+<link rel="stylesheet" href="kit.css">
 <style>
-  :root {
-    --ground: #0f0f0e;
-    --bone: #e7e2d6;
-    --ash: #8f8a80;
-    --rule: #2e2d29;
-    --blue: #7390ff;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    color-scheme: dark;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--ground);
-    color: var(--bone);
-    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-  main {
-    max-width: 60rem;
-    margin: 0 auto;
-    padding: 2.5rem max(16px, 4vw) 4rem;
-    display: grid;
-    gap: 3rem;
-  }
-  h1 { margin: 0; font: 700 clamp(2.5rem, 8vw, 4rem)/1 var(--mono); letter-spacing: -0.03em; }
-  h2 { margin: 0 0 1rem; font-size: 1.25rem; }
-  p { margin: 0; }
-  a { color: var(--bone); text-decoration-color: var(--blue); text-underline-offset: 0.2em; }
-  .muted { color: var(--ash); }
-  .hero { display: grid; gap: 2rem; align-items: center; }
-  @media (min-width: 44rem) { .hero { grid-template-columns: 1fr 1fr; } }
-  .hero dither-moon { max-width: 22rem; width: 100%; }
-  .readout { font: 1.25rem/1.4 var(--mono); }
-  .readout b { font-weight: 700; }
-  .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: 0.75rem; }
-  .row figure { margin: 0; display: grid; gap: 0.4rem; }
-  .row figcaption { font-size: 0.875rem; color: var(--ash); }
-  .looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1.25rem; }
-  .looks figure { margin: 0; display: grid; gap: 0.5rem; }
-  .looks figcaption { font: 0.875rem/1.4 var(--mono); color: var(--ash); }
-  pre {
-    margin: 0;
-    padding: 1rem;
-    overflow-x: auto;
-    border: 1px solid var(--rule);
-    font: 0.875rem/1.5 var(--mono);
-    color: var(--bone);
-  }
-  .code { display: grid; gap: 1.25rem; }
-  .code h3 { margin: 0 0 0.5rem; font-size: 1rem; }
-  footer { color: var(--ash); font-size: 0.875rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+  .hero-moon { width: min(100%, 26rem); }
+  .readout { font: 1.0625rem/1.55 var(--mono); display: grid; gap: 0.1rem; }
+  .readout b { font-size: 1.25rem; }
+  .time { display: grid; gap: 1.25rem; }
+  @media (min-width: 52rem) { .time { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; } }
+  .time .kit-stage dither-moon { width: min(100%, 20rem); }
+  .when { display: grid; gap: 1rem; }
+  .when .date { font: 700 1.125rem var(--mono); }
+  .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.5rem; margin-top: 1.5rem; }
+  .row button { display: grid; gap: 0.5rem; justify-items: center; padding: 0.75rem 0.5rem; font: 0.75rem/1.35 var(--mono); color: var(--ash); background: var(--panel); border: 1px solid var(--rule); cursor: pointer; }
+  .row button:hover, .row button[aria-pressed="true"] { color: var(--bone); border-color: var(--bone); }
+  .row dither-moon { width: 4.5rem; pointer-events: none; }
+  .play-moon { width: min(100%, 18rem); }
+  .uses { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; max-width: 48rem; }
+  .uses h3 { margin: 0 0 0.6rem; font: 700 1rem var(--mono); }
+  .uses p { margin-top: 0.75rem; font-size: 0.875rem; color: var(--ash); }
 </style>
 </head>
 <body>
+<header id="kit-bar"></header>
+
 <main>
-  <section class="hero">
-    <dither-moon></dither-moon>
-    <div style="display: grid; gap: 1rem">
+  <section class="wrap kit-hero">
+    <div class="kit-stage"><dither-moon id="hero" class="hero-moon"></dither-moon></div>
+    <div class="kit-intro">
       <h1>dither-moon</h1>
-      <p>The Moon at its real phase, right now, drawn as 1-bit dithered pixel art. A tag for any web page, a React component, and the phase math on its own.</p>
-      <p class="readout" id="readout">&nbsp;</p>
-      <p><a href="https://github.com/KanuSaru/dither-moon">Source on GitHub</a></p>
+      <p class="kit-pitch" data-t="pitch">The Moon at its real phase, right now, drawn as 1-bit dithered pixel art. Drag it to see the far side.</p>
+      <p class="readout" id="readout" aria-live="polite">&nbsp;</p>
+      <div class="kit-actions">
+        <span class="kit-install"><code>npm i dither-moon</code></span>
+        <a href="https://github.com/KanuSaru/dither-moon">GitHub</a>
+        <a href="https://www.npmjs.com/package/dither-moon">npm</a>
+      </div>
     </div>
   </section>
 
-  <section>
-    <h2>This lunar cycle</h2>
-    <div class="row" id="cycle"></div>
-  </section>
-
-  <section>
-    <h2>Options</h2>
-    <div class="looks">
-      <figure><dither-moon surface="procedural" seed="7" drift="spin"></dither-moon><figcaption>surface="procedural" drift="spin"</figcaption></figure>
-      <figure><dither-moon hemisphere="south"></dither-moon><figcaption>hemisphere="south"</figcaption></figure>
-      <figure><dither-moon style="color: #7390ff" stars="0"></dither-moon><figcaption>style="color: …" stars="0"</figcaption></figure>
-      <figure><dither-moon pixel-size="5" drift="none"></dither-moon><figcaption>pixel-size="5" drift="none"</figcaption></figure>
-      <figure><dither-moon info></dither-moon><figcaption>info</figcaption></figure>
-      <figure><dither-moon info lang="es"></dither-moon><figcaption>info lang="es"</figcaption></figure>
+  <section class="kit-section" id="time">
+    <div class="wrap">
+      <div class="kit-head">
+        <h2><span class="n">01</span><span data-t="timeTitle">Any night</span></h2>
+        <p class="muted" data-t="timeText">Move through the month, or pick a phase. Choose a place to see when the Moon rises and sets there.</p>
+      </div>
+      <div class="time">
+        <div class="kit-stage"><dither-moon id="scrub" info drift="none"></dither-moon></div>
+        <div class="kit-controls when">
+          <p class="date" id="when-date">&nbsp;</p>
+          <div class="kit-control">
+            <span><label for="days" data-t="days">Days from now</label><output id="days-out" for="days">0</output></span>
+            <input type="range" id="days" min="-15" max="15" step="0.25" value="0">
+          </div>
+          <div class="kit-control">
+            <span><label for="place" data-t="place">Rise and set times for</label></span>
+            <select id="place">
+              <option value="" data-t="noPlace">Nowhere in particular</option>
+              <option value="4.71,-74.07">Bogotá</option>
+              <option value="19.43,-99.13">Ciudad de México</option>
+              <option value="40.42,-3.70">Madrid</option>
+              <option value="-34.60,-58.38">Buenos Aires</option>
+              <option value="40.71,-74.01">New York</option>
+              <option value="35.68,139.69">Tokyo</option>
+              <option value="-33.87,151.21">Sydney</option>
+              <option value="69.65,18.96">Tromsø</option>
+              <option value="here" data-t="here">Where I am</option>
+            </select>
+          </div>
+          <button type="button" class="kit-btn" id="now" data-t="now">Back to now</button>
+          <p class="muted" id="place-note" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="row" id="cycle" role="group" data-t-label="cycleLabel"></div>
     </div>
   </section>
 
-  <section class="code">
-    <h2>Use it</h2>
-    <div>
-      <h3>Any web page</h3>
-      <pre><code>&lt;script src="https://cdn.jsdelivr.net/npm/dither-moon@1/dist/dither-moon.js"&gt;&lt;/script&gt;
-&lt;dither-moon info style="width: 240px"&gt;&lt;/dither-moon&gt;</code></pre>
-    </div>
-    <div>
-      <h3>React</h3>
-      <pre><code>npm install dither-moon
-
-import { DitherMoon } from "dither-moon/react";
-&lt;DitherMoon style={{ width: 240, color: "#e7e2d6" }} /&gt;</code></pre>
-    </div>
-    <div>
-      <h3>Just the phase</h3>
-      <pre><code>import { moonPhase, nextFullMoon } from "dither-moon";
-moonPhase();      // { phaseName: "Waxing gibbous", illumination: 0.83, … }
-nextFullMoon();   // Date</code></pre>
+  <section class="kit-section" id="play">
+    <div class="wrap">
+      <div class="kit-head">
+        <h2><span class="n">02</span><span data-t="playTitle">Make it yours</span></h2>
+        <p class="muted" data-t="playText">Every option is an attribute. Change them here and copy the code.</p>
+      </div>
+      <div class="kit-play">
+        <div id="controls"></div>
+        <div class="kit-preview">
+          <div class="kit-stage" id="play-stage"><dither-moon id="play-moon" class="play-moon"></dither-moon></div>
+          <div id="code"></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <footer>
-    <p>Moon surface from NASA's Scientific Visualization Studio, CGI Moon Kit (public domain). Made by <a href="https://github.com/KanuSaru">Kanu</a>. MIT license.</p>
-  </footer>
+  <section class="kit-section">
+    <div class="wrap">
+      <div class="kit-head">
+        <h2><span class="n">03</span><span data-t="useTitle">Use it</span></h2>
+      </div>
+      <div class="uses">
+        <div>
+          <h3 data-t="anyPage">Any web page</h3>
+          <div id="use-html" data-name="HTML" data-mode="html"></div>
+          <p data-t="lite">49 KB with NASA's map. dither-moon.lite.js is 15 KB and draws an invented moon instead.</p>
+        </div>
+        <div>
+          <h3>React</h3>
+          <div id="use-react" data-name="React" data-mode="js"></div>
+          <p data-t="react">Client only; works in Next.js.</p>
+        </div>
+        <div>
+          <h3 data-t="math">Just the math</h3>
+          <div id="use-js" data-name="JavaScript" data-mode="js"></div>
+          <p data-t="mathText">Phase, light, next full moon, rise and set. No dependencies.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
+<footer class="kit-foot"><div class="wrap">
+  <p data-t="credit">Moon surface from NASA's Scientific Visualization Studio, CGI Moon Kit (public domain).</p>
+  <p><span data-t="made">Made by</span> <a href="https://erickdonado.com">Kanu</a> · MIT · <a href="https://github.com/KanuSaru/dither-moon">GitHub</a> · <a href="https://www.npmjs.com/package/dither-moon">npm</a></p>
+</div></footer>
+
+<script src="kit.js"></script>
 <script src="../dist/dither-moon.js"></script>
 <script>
-  const { moonPhase, nextFullMoon, nextNewMoon, nextPhase } = window.DitherMoon;
-  const fmt = (d) => d.toLocaleDateString(undefined, { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const { moonPhase, moonInfo, nextFullMoon, nextNewMoon, nextPhase } = window.DitherMoon;
+  const T = {
+    en: {
+      title: "dither-moon: the Moon at its real phase, in 1-bit",
+      pitch: "The Moon at its real phase, right now, drawn as 1-bit dithered pixel art. Drag it to see the far side.",
+      timeTitle: "Any night", timeText: "Move through the month, or pick a phase. Choose a place to see when the Moon rises and sets there.",
+      days: "Days from now", place: "Rise and set times for", noPlace: "Nowhere in particular", here: "Where I am", now: "Back to now",
+      cycleLabel: "This lunar cycle",
+      playTitle: "Make it yours", playText: "Every option is an attribute. Change them here and copy the code.",
+      useTitle: "Use it", anyPage: "Any web page", lite: "49 KB with NASA's map. dither-moon.lite.js is 15 KB and draws an invented moon instead.",
+      react: "Client only; works in Next.js.", math: "Just the math", mathText: "Phase, light, next full moon, rise and set. No dependencies.",
+      credit: "Moon surface from NASA's Scientific Visualization Studio, CGI Moon Kit (public domain).", made: "Made by",
+      nextFull: "Next full moon", noLocation: "Your browser didn't share a location.", tz: "Times on your clock",
+    },
+    es: {
+      title: "dither-moon: la Luna en su fase real, en 1 bit",
+      pitch: "La Luna en su fase real, ahora mismo, dibujada como pixel art de 1 bit con tramado. Arrástrala para ver la cara oculta.",
+      timeTitle: "Cualquier noche", timeText: "Recorre el mes o elige una fase. Escoge un lugar para ver cuándo sale y se pone la Luna ahí.",
+      days: "Días desde hoy", place: "Salida y puesta en", noPlace: "Ningún lugar en particular", here: "Donde estoy", now: "Volver a ahora",
+      cycleLabel: "Este ciclo lunar",
+      playTitle: "Hazla tuya", playText: "Cada opción es un atributo. Cámbialas aquí y copia el código.",
+      useTitle: "Úsala", anyPage: "Cualquier página web", lite: "49 KB con el mapa de la NASA. dither-moon.lite.js pesa 15 KB y dibuja una luna inventada.",
+      react: "Solo en el cliente; funciona en Next.js.", math: "Solo las cuentas", mathText: "Fase, luz, próxima luna llena, salida y puesta. Sin dependencias.",
+      credit: "Superficie de la Luna del Scientific Visualization Studio de la NASA, CGI Moon Kit (dominio público).", made: "Hecho por",
+      nextFull: "Próxima luna llena", noLocation: "Tu navegador no compartió una ubicación.", tz: "Horas en tu reloj",
+    },
+  };
+  Kit.bar("dither-moon");
+  Kit.translate(T);
+  const t = (k) => T[Kit.lang][k];
+  const $ = (id) => document.getElementById(id);
 
+  // the moons speak the page's language
+  Kit.onLang((l) => document.querySelectorAll("dither-moon").forEach((m) => m.setAttribute("lang", l)));
+
+  // ---- the hero: now
   function readout() {
-    const p = moonPhase();
-    document.getElementById("readout").innerHTML =
-      `<b>${p.phaseName}</b><br>${Math.round(p.illumination * 100)}% lit<br>Next full moon: ${fmt(nextFullMoon())}`;
+    const info = moonInfo(new Date(), Kit.lang);
+    const full = nextFullMoon().toLocaleDateString(Kit.lang, { month: "long", day: "numeric" });
+    $("readout").innerHTML = "";
+    $("readout").append(
+      Kit.h("b", { text: info.phase }),
+      Kit.h("span", { text: info.lit }),
+      Kit.h("span", { text: `${t("nextFull")}: ${full}` }),
+    );
   }
-  readout();
+  Kit.onLang(readout);
   setInterval(readout, 60_000);
 
-  // the eight phases of the current cycle, each at its moment
-  const start = nextNewMoon(new Date(Date.now() - 29.6 * 86_400_000));
-  const row = document.getElementById("cycle");
+  // ---- any night
+  const scrub = $("scrub");
+  let place = "";
+  function showDay() {
+    const days = Number($("days").value);
+    const when = new Date(Date.now() + days * 86_400_000);
+    $("days-out").textContent = days > 0 ? `+${days}` : String(days);
+    if (days === 0) scrub.removeAttribute("date");
+    else scrub.setAttribute("date", when.toISOString());
+    $("when-date").textContent = when.toLocaleDateString(Kit.lang, { weekday: "long", month: "long", day: "numeric" });
+    document.querySelectorAll("#cycle button").forEach((b) => b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.days) - days) < 0.2)));
+  }
+  $("days").addEventListener("input", showDay);
+  $("now").addEventListener("click", () => {
+    $("days").value = 0;
+    showDay();
+  });
+  // the times are on the visitor's clock, whatever city is picked: say so
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  function setPlace(lat, lon) {
+    $("place-note").textContent = lat == null ? "" : `${t("tz")} (${zone}).`;
+    if (lat == null) {
+      scrub.removeAttribute("latitude");
+      scrub.removeAttribute("longitude");
+    } else {
+      scrub.setAttribute("latitude", lat);
+      scrub.setAttribute("longitude", lon);
+    }
+  }
+  $("place").addEventListener("change", (e) => {
+    const v = e.target.value;
+    $("place-note").textContent = "";
+    if (v === "here") {
+      const refused = () => {
+        $("place-note").textContent = t("noLocation");
+        e.target.value = place;
+      };
+      if (!navigator.geolocation) return refused();
+      navigator.geolocation.getCurrentPosition((pos) => {
+        place = "here";
+        setPlace(pos.coords.latitude.toFixed(2), pos.coords.longitude.toFixed(2));
+      }, refused);
+      return;
+    }
+    place = v;
+    const [lat, lon] = v ? v.split(",") : [];
+    setPlace(lat, lon);
+  });
+  Kit.onLang(() => {
+    showDay();
+    if (scrub.hasAttribute("latitude")) $("place-note").textContent = `${t("tz")} (${zone}).`;
+  });
+
+  // the eight phases of the cycle around today, each at its moment
+  const start = nextNewMoon(new Date(Date.now() - 14.8 * 86_400_000));
+  const cycle = $("cycle");
+  const names = [];
   for (let k = 0; k < 8; k++) {
     const when = k === 0 ? start : nextPhase(k / 8, start);
-    const fig = document.createElement("figure");
-    const moon = document.createElement("dither-moon");
-    moon.setAttribute("date", when.toISOString());
-    moon.setAttribute("stars", "0");
-    moon.setAttribute("drift", "none");
-    const cap = document.createElement("figcaption");
-    cap.textContent = `${window.DitherMoon.PHASE_NAMES[k]}, ${when.toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
-    fig.append(moon, cap);
-    row.append(fig);
+    const days = Math.round(((when - Date.now()) / 86_400_000) * 4) / 4;
+    const moon = Kit.h("dither-moon", { date: when.toISOString(), stars: "0", drift: "none", interactive: "false", "aria-hidden": "true" });
+    const cap = Kit.h("span");
+    names.push([cap, when, k]);
+    const b = Kit.h("button", { type: "button", "data-days": days }, moon, cap);
+    b.addEventListener("click", () => {
+      $("days").value = Math.max(-15, Math.min(15, days));
+      showDay();
+    });
+    cycle.append(b);
   }
+  Kit.onLang((l) =>
+    names.forEach(([cap, when, k]) => {
+      cap.textContent = `${moonInfo(when, l).phase}, ${when.toLocaleDateString(l, { month: "short", day: "numeric" })}`;
+    }),
+  );
+
+  // ---- use it
+  Kit.codePanel($("use-html"), `<script src="https://cdn.jsdelivr.net/npm/dither-moon@1/dist/dither-moon.js"><\/script>
+<dither-moon info></dither-moon>`);
+  Kit.codePanel($("use-react"), `import { DitherMoon } from "dither-moon/react";
+
+<DitherMoon info style={{ width: 240 }} />`);
+  Kit.codePanel($("use-js"), `import { moonPhase, moonTimes } from "dither-moon";
+
+moonPhase().phaseName;  // "Waxing crescent"
+moonTimes(new Date(), 4.71, -74.07).rise;`);
+
+  // ---- playground
+  const moon = $("play-moon");
+  const COLORS = [
+    { value: "", swatch: "#e7e2d6", label: { en: "Text color", es: "Color del texto" } },
+    { value: "#7390ff", swatch: "#7390ff", label: { en: "Blue", es: "Azul" } },
+    { value: "#e8b04f", swatch: "#e8b04f", label: { en: "Amber", es: "Ámbar" } },
+    { value: "#8fd1a6", swatch: "#8fd1a6", label: { en: "Mint", es: "Menta" } },
+    { value: "#ff8a7a", swatch: "#ff8a7a", label: { en: "Coral", es: "Coral" } },
+  ];
+  let state, panel;
+  const pairs = () => [
+    ["surface", state.surface, "nasa"],
+    ["seed", state.surface === "procedural" ? state.seed : 0, 0],
+    ["drift", state.drift, "sway"],
+    ["speed", state.speed, 1],
+    ["pixel-size", state.pixel, "auto"],
+    ["stars", state.stars, 1],
+    ["relief", state.relief, 1],
+    ["hemisphere", state.hemisphere, "north"],
+    ["color", state.color, ""],
+    ["info", state.info, false],
+    ["interactive", state.interactive ? true : "false", true],
+  ];
+  const camel = (k) => k.replace(/-(\w)/g, (_, c) => c.toUpperCase());
+  const jsx = (list) =>
+    list
+      .filter(([, v, def]) => v !== def && v !== "" && v !== false)
+      .map(([k, v]) => (v === true ? ` ${k}` : v === "false" ? ` ${camel(k)}={false}` : typeof v === "number" || /^\d+(\.\d+)?$/.test(v) ? ` ${camel(k)}={${v}}` : ` ${camel(k)}="${v}"`))
+      .join("");
+  state = Kit.controls($("controls"), [
+    { key: "surface", label: { en: "Surface", es: "Superficie" }, type: "select", value: "nasa", options: [["nasa", { en: "NASA's map", es: "Mapa de la NASA" }], ["procedural", { en: "Invented", es: "Inventada" }]] },
+    { key: "seed", label: { en: "Seed (invented surface, stars)", es: "Semilla (superficie inventada, estrellas)" }, type: "range", min: 0, max: 40, value: 0 },
+    { key: "drift", label: { en: "Motion", es: "Movimiento" }, type: "select", value: "sway", options: [["sway", { en: "Sway", es: "Balanceo" }], ["spin", { en: "Spin", es: "Giro" }], ["none", { en: "Still", es: "Quieta" }]] },
+    { key: "speed", label: { en: "Speed", es: "Velocidad" }, type: "range", min: 0.25, max: 4, step: 0.25, value: 1 },
+    { key: "pixel", label: { en: "Pixel size", es: "Tamaño de píxel" }, type: "select", value: "auto", options: [["auto", "auto"], ["2", "2"], ["3", "3"], ["4", "4"], ["6", "6"]] },
+    { key: "stars", label: { en: "Stars", es: "Estrellas" }, type: "range", min: 0, max: 3, step: 0.5, value: 1 },
+    { key: "relief", label: { en: "Crater relief", es: "Relieve de cráteres" }, type: "range", min: 0, max: 3, step: 0.5, value: 1 },
+    { key: "hemisphere", label: { en: "Seen from", es: "Vista desde" }, type: "select", value: "north", options: [["north", { en: "The north", es: "El norte" }], ["south", { en: "The south", es: "El sur" }]] },
+    { key: "color", label: { en: "Color", es: "Color" }, type: "swatches", value: "", options: COLORS },
+    { key: "info", label: { en: "Caption", es: "Texto" }, type: "check", value: false },
+    { key: "interactive", label: { en: "Drag to turn", es: "Arrastrar para girar" }, type: "check", value: true },
+  ], (s) => {
+    state = s;
+    for (const [k, v, def] of pairs()) {
+      if (v === def || v === "" || v === false) moon.removeAttribute(k);
+      else moon.setAttribute(k, v === true ? "" : v);
+    }
+    panel?.refresh();
+  });
+  panel = Kit.codePanel($("code"), [
+    { name: "HTML", mode: "html", code: () => `<dither-moon${Kit.attrs(pairs())}></dither-moon>` },
+    { name: "React", mode: "js", code: () => `<DitherMoon${jsx(pairs())} />` },
+  ]);
 </script>
 </body>
 </html>
