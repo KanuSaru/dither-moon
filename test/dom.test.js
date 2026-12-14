@@ -30,6 +30,21 @@ test("<dither-moon> draws, shows the caption, follows the language and cleans up
   assert.equal(el.moon, null, "removing it stops the moon");
 });
 
+test("<dither-moon> goes back to the default when an attribute is removed", async () => {
+  document.body.innerHTML = `<dither-moon surface="procedural" date="${DATE}" seed="7" stars="2" drift="spin"></dither-moon>`;
+  const el = document.querySelector("dither-moon");
+  await tick(20);
+  let last;
+  const update = el.moon.update;
+  el.moon.update = (o) => update((last = "surface" in o ? o : last)); // skip the caption's label-only update
+  for (const a of ["seed", "stars", "drift"]) el.removeAttribute(a);
+  assert.equal(last.seed, 0);
+  assert.equal(last.stars, 1);
+  assert.equal(last.drift, "sway");
+  assert.equal(last.surface, "procedural", "the attributes still set are kept");
+  el.remove();
+});
+
 test("<DitherMoon> renders the caption, updates with its props and unmounts cleanly", async () => {
   const box = document.createElement("div");
   document.body.append(box);

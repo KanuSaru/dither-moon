@@ -7,7 +7,7 @@ import { hash, mapSampler, proceduralSampler } from "./surface.js";
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const DEG = Math.PI / 180;
 
-const DEFAULTS = {
+export const DEFAULTS = {
   date: null, // null = now, kept current
   color: null, // null = the canvas's CSS `color`
   pixelSize: "auto", // screen pixels per moon pixel; "auto" = 2 when small, else 3

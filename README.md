@@ -115,7 +115,7 @@ As attributes on the tag (`pixel-size="4"`), props in React (`pixelSize={4}`), o
 | `label` | phase and % lit | Accessible description, e.g. a translation. |
 | `interactive` | `true` | Drag (or use arrow keys) to turn the Moon and see the far side. `false` to turn it off. |
 | `info` | off | Show the phase, % lit and next full moon under the image. |
-| `lang` | page language | Caption language: `en` or `es`. |
+| `lang` | page language (React: `en`) | Caption language: `en` or `es`. |
 | `latitude`, `longitude` | none | With `info`, also when the Moon rises and sets there today. |
 | `settle` | `6` | Seconds after letting go before it eases back to the side that faces Earth. `0` keeps it where you left it. |
 

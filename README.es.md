@@ -115,7 +115,7 @@ Como atributos de la etiqueta (`pixel-size="4"`), props en React (`pixelSize={4}
 | `label` | fase y % iluminada | Descripción accesible, por ejemplo una traducción. |
 | `interactive` | `true` | Arrastra (o usa las flechas) para girar la Luna y ver la cara oculta. `false` para desactivarlo. |
 | `info` | apagado | Muestra debajo de la imagen la fase, el % iluminado y la próxima luna llena. |
-| `lang` | idioma de la página | Idioma del texto: `en` o `es`. |
+| `lang` | idioma de la página (React: `en`) | Idioma del texto: `en` o `es`. |
 | `latitude`, `longitude` | ninguno | Con `info`, también cuándo sale y se pone la Luna ahí hoy. |
 | `settle` | `6` | Segundos después de soltarla antes de que vuelva despacio a la cara que mira a la Tierra. `0` la deja donde la dejaste. |
 

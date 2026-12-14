@@ -10,7 +10,7 @@
 //   lang                 "en" or "es" for the caption; defaults to the page's language
 //   latitude, longitude  with info, also when the Moon rises and sets there today
 
-import { createMoon } from "./render.js";
+import { createMoon, DEFAULTS } from "./render.js";
 import { moonInfo } from "./info.js";
 
 const ATTRS = {
@@ -109,8 +109,9 @@ export class DitherMoonElement extends Base {
       else if (key === "interactive") o[key] = v !== "false";
       else o[key] = v;
     }
-    // removed attributes go back to their defaults
-    return { date: null, color: null, label: null, ...o };
+    // every option is given, so a removed attribute goes back to its default
+    const { container, ...defaults } = DEFAULTS;
+    return { ...defaults, ...o };
   }
 }
 
