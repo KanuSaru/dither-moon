@@ -104,10 +104,10 @@ Como atributos de la etiqueta (`pixel-size="4"`), props en React (`pixelSize={4}
 | `color` | `color` de CSS | Color de los píxeles. |
 | `pixel-size` | `auto` | Píxeles de pantalla por píxel de luna. `auto` es 2 cuando es pequeña, si no 3. |
 | `surface` | `nasa` | `nasa`, o tu propio mapa en JS (mira `mapSampler`). |
-| `drift` | `sway` | `sway` la mece suavemente, como la libración real de la Luna, acelerada. `spin` la hace girar. `none` la deja quieta. |
+| `drift` | `sway` | `sway` la mece suavemente, como la libración real de la Luna, acelerada. `spin` la hace girar suavemente, una vuelta cada 18 segundos más o menos. `none` la deja quieta. |
 | `speed` | `1` | Velocidad del movimiento. |
 | `stars` | `1` | Densidad de estrellas. `0` para ninguna. |
-| `fps` | `9` | Cuadros por segundo. Bajo a propósito. |
+| `fps` | `9` | Cuadros por segundo de `sway` y las estrellas. Bajo a propósito. `spin` sigue a la pantalla, como al arrastrar. |
 | `seed` | `0` | Cambia de lugar las estrellas. |
 | `relief` | `1` | Relieve de los cráteres en la línea de sombra. `0` para plana. |
 | `hemisphere` | `north` | `south` la gira como se ve desde el hemisferio sur. |

@@ -126,7 +126,9 @@ export function createMoon(canvas, options = {}) {
     // which way the surface is turned
     const sp = Number(opts.speed) || 0;
     let yaw = 0, pitch = 0;
-    if (opts.drift === "spin") yaw = t * 0.035 * sp;
+    // a spin turns in whole-pixel steps: the surface moves one pixel at a time at the center,
+    // instead of creeping between pixels, which makes 1-bit dots flicker and jump unevenly
+    if (opts.drift === "spin") yaw = spinStep(t) / (S * 0.4);
     else if (opts.drift === "sway") {
       yaw = 7 * DEG * Math.sin(t * 0.21 * sp);
       pitch = 5 * DEG * Math.sin(t * 0.17 * sp + 1.1);
@@ -210,14 +212,38 @@ export function createMoon(canvas, options = {}) {
     }
   }
 
+  // A spin turns in whole-pixel steps (dots never creep between pixels, which flickers) and is
+  // checked on every screen refresh, like a drag, so each step lands on time and it reads as smooth.
+  const SPIN = 0.35; // radians a second at speed 1: a turn in about 18 seconds
+  const spinStep = (t) => Math.floor(t * SPIN * (Number(opts.speed) || 0) * S * 0.4);
+  let spinRaf = 0;
+
   function schedule() {
     clearInterval(timer);
+    if (spinRaf) cancelAnimationFrame(spinRaf);
+    spinRaf = 0;
     const moving = animated() && (opts.drift !== "none" || opts.stars > 0);
+    const frame = 1000 / Math.max(1, Math.min(60, Number(opts.fps) || 9));
+    if (moving && opts.drift === "spin" && typeof requestAnimationFrame === "function") {
+      let last = -1, lastStep = -1;
+      const loop = () => {
+        spinRaf = requestAnimationFrame(loop);
+        if (!visible || destroyed) return;
+        const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+        const stepNow = spinStep((now - start) / 1000);
+        // draw when it steps, or when the stars' next twinkle is due
+        if (stepNow === lastStep && (!(opts.stars > 0) || now - last < frame)) return;
+        lastStep = stepNow;
+        last = now;
+        draw();
+      };
+      spinRaf = requestAnimationFrame(loop);
+      return;
+    }
     // still moons redraw every 10 minutes so the phase stays current
-    const every = moving ? 1000 / Math.max(1, Math.min(60, Number(opts.fps) || 9)) : 600_000;
     timer = setInterval(() => {
       if (visible && !(typeof document !== "undefined" && document.hidden)) draw();
-    }, every);
+    }, moving ? frame : 600_000);
   }
 
   async function loadSurface() {
@@ -366,6 +392,7 @@ export function createMoon(canvas, options = {}) {
       destroyed = true;
       clearInterval(timer);
       if (raf) cancelAnimationFrame(raf);
+      if (spinRaf) cancelAnimationFrame(spinRaf);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);

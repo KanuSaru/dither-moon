@@ -104,10 +104,10 @@ As attributes on the tag (`pixel-size="4"`), props in React (`pixelSize={4}`), o
 | `color` | CSS `color` | Pixel color. |
 | `pixel-size` | `auto` | Screen pixels per moon pixel. `auto` is 2 when small, else 3. |
 | `surface` | `nasa` | `nasa`, or your own map in JS (see `mapSampler`). |
-| `drift` | `sway` | `sway` rocks gently, like the Moon's real libration, sped up. `spin` turns it. `none` holds still. |
+| `drift` | `sway` | `sway` rocks gently, like the Moon's real libration, sped up. `spin` turns it smoothly, once every 18 seconds or so. `none` holds still. |
 | `speed` | `1` | Drift speed. |
 | `stars` | `1` | Star density. `0` for none. |
-| `fps` | `9` | Frames per second. Low on purpose. |
+| `fps` | `9` | Frames per second for `sway` and the stars. Low on purpose. `spin` follows the screen, like a drag. |
 | `seed` | `0` | Moves the stars around. |
 | `relief` | `1` | Crater relief at the shadow line. `0` for flat. |
 | `hemisphere` | `north` | `south` turns it the way it looks from the southern hemisphere. |
