@@ -33,7 +33,7 @@
   .row button { display: grid; gap: 0.5rem; justify-items: center; padding: 0.75rem 0.5rem; font: 0.75rem/1.35 var(--mono); color: var(--ash); background: var(--panel); border: 1px solid var(--rule); cursor: pointer; }
   .row button:hover, .row button[aria-pressed="true"] { color: var(--bone); border-color: var(--bone); }
   .row dither-moon { width: 4.5rem; pointer-events: none; }
-  .play-moon { width: min(100%, 18rem); }
+  .play-moon { width: min(100%, 26rem); }
   .uses { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; max-width: 48rem; }
   .uses h3 { margin: 0 0 0.6rem; font: 700 1rem var(--mono); }
   .uses p { margin-top: 0.75rem; font-size: 0.875rem; color: var(--ash); }
@@ -317,7 +317,13 @@ moonTimes(new Date(), 4.71, -74.07).rise;`);
     { value: "#ff8a7a", swatch: "#ff8a7a", label: { en: "Coral", es: "Coral" } },
   ];
   let state, panel;
+  // a day N days from now, written the way the attribute takes it: that day on the visitor's clock
+  const day = (n) => {
+    const d = new Date(Date.now() + n * 86_400_000);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
   const pairs = () => [
+    ["date", state.days ? day(state.days) : "", ""],
     ["surface", state.surface, "nasa"],
     ["seed", state.seed, 0],
     ["drift", state.drift, "sway"],
@@ -337,6 +343,7 @@ moonTimes(new Date(), 4.71, -74.07).rise;`);
       .map(([k, v]) => (v === true ? ` ${k}` : v === "false" ? ` ${camel(k)}={false}` : typeof v === "number" || /^\d+(\.\d+)?$/.test(v) ? ` ${camel(k)}={${v}}` : ` ${camel(k)}="${v}"`))
       .join("");
   state = Kit.controls($("controls"), [
+    { key: "days", label: { en: "Days from now (the phase)", es: "Días desde hoy (la fase)" }, type: "range", min: -15, max: 15, step: 1, value: 0 },
     { key: "surface", label: { en: "Surface", es: "Superficie" }, type: "select", value: "nasa", options: [["nasa", { en: "NASA's map", es: "Mapa de la NASA" }], ["procedural", { en: "Invented", es: "Inventada" }]] },
     { key: "seed", label: { en: "Seed (stars, invented surface)", es: "Semilla (estrellas, superficie inventada)" }, type: "range", min: 0, max: 40, value: 0 },
     { key: "drift", label: { en: "Motion", es: "Movimiento" }, type: "select", value: "sway", options: [["sway", { en: "Sway", es: "Balanceo" }], ["spin", { en: "Spin", es: "Giro" }], ["none", { en: "Still", es: "Quieta" }]] },
