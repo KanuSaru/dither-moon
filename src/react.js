@@ -29,12 +29,14 @@ export function DitherMoon({
   settle,
   info,
   lang = "en",
+  latitude,
+  longitude,
 }) {
   const box = useRef(null);
   const canvas = useRef(null);
   const moon = useRef(null);
   const time = date == null ? null : new Date(date).getTime();
-  // a map object is passed through as is; names ("nasa", "procedural") are compared by value
+  // a map object is passed through as is; a name ("nasa") is compared by value
   const surfaceObj = surface && typeof surface === "object" ? surface : null;
   const surfaceName = typeof surface === "string" ? surface : "nasa";
   const opts = { color, pixelSize, drift, speed, stars, fps, seed, relief, hemisphere, motion, label, interactive, settle };
@@ -72,7 +74,8 @@ export function DitherMoon({
     const id = setInterval(() => setNow(Date.now()), 600_000);
     return () => clearInterval(id);
   }, [info]);
-  const lines = info && now != null ? moonInfo(time ?? now, lang) : null;
+  const place = Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180 ? { latitude, longitude } : undefined;
+  const lines = info && now != null ? moonInfo(time ?? now, lang, place) : null;
 
   return createElement(
     "div",
@@ -85,6 +88,7 @@ export function DitherMoon({
         createElement("span", { className: "dither-moon-phase" }, lines.phase),
         createElement("span", { className: "dither-moon-lit" }, lines.lit),
         createElement("span", { className: "dither-moon-next" }, lines.next),
+        lines.times && createElement("span", { className: "dither-moon-times" }, lines.times),
       ),
   );
 }

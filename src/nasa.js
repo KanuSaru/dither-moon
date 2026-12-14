@@ -22,10 +22,9 @@ async function decode({ src, width, height }) {
   return gray;
 }
 
-/** Decode the embedded maps once; later calls share the result. */
+/** Decode the embedded maps once; later calls share the result. A failure isn't kept: the next call tries again. */
 export function loadNasaSurface() {
   loading ??= (async () => {
-    if (!ALBEDO) throw new Error("NASA map not embedded in this build");
     const [albedo, elevation] = await Promise.all([decode(ALBEDO), ELEVATION ? decode(ELEVATION) : null]);
     return {
       width: ALBEDO.width,
@@ -35,6 +34,9 @@ export function loadNasaSurface() {
       elevationWidth: ELEVATION?.width,
       elevationHeight: ELEVATION?.height,
     };
-  })();
+  })().catch((err) => {
+    loading = null;
+    throw err;
+  });
   return loading;
 }
