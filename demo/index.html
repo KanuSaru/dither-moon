@@ -76,11 +76,11 @@
             <select id="place">
               <option value="" data-t="noPlace">Nowhere in particular</option>
               <option value="4.71,-74.07">Bogotá</option>
-              <option value="19.43,-99.13">Ciudad de México</option>
+              <option value="19.43,-99.13" data-t="cdmx">Mexico City</option>
               <option value="40.42,-3.70">Madrid</option>
               <option value="-34.60,-58.38">Buenos Aires</option>
-              <option value="40.71,-74.01">New York</option>
-              <option value="35.68,139.69">Tokyo</option>
+              <option value="40.71,-74.01" data-t="nyc">New York</option>
+              <option value="35.68,139.69" data-t="tokyo">Tokyo</option>
               <option value="-33.87,151.21">Sydney</option>
               <option value="69.65,18.96">Tromsø</option>
               <option value="here" data-t="here">Where I am</option>
@@ -156,7 +156,8 @@
       useTitle: "Use it", anyPage: "Any web page", lite: "49 KB with NASA's map. dither-moon.lite.js is 15 KB and draws an invented moon instead.",
       react: "Client only; works in Next.js.", math: "Just the math", mathText: "Phase, light, next full moon, rise and set. No dependencies.",
       credit: "Moon surface from NASA's Scientific Visualization Studio, CGI Moon Kit (public domain).", made: "Made by",
-      nextFull: "Next full moon", noLocation: "Your browser didn't share a location.", tz: "Times on your clock",
+      cdmx: "Mexico City", nyc: "New York", tokyo: "Tokyo",
+      nextFull: "Next full moon", noLocation: "Your browser didn't share a location.", asking: "Waiting for your browser to share your location…", tz: "Times on your clock",
     },
     es: {
       title: "dither-moon: la Luna en su fase real, en 1 bit",
@@ -168,7 +169,8 @@
       useTitle: "Úsala", anyPage: "Cualquier página web", lite: "49 KB con el mapa de la NASA. dither-moon.lite.js pesa 15 KB y dibuja una luna inventada.",
       react: "Solo en el cliente; funciona en Next.js.", math: "Solo las cuentas", mathText: "Fase, luz, próxima luna llena, salida y puesta. Sin dependencias.",
       credit: "Superficie de la Luna del Scientific Visualization Studio de la NASA, CGI Moon Kit (dominio público).", made: "Hecho por",
-      nextFull: "Próxima luna llena", noLocation: "Tu navegador no compartió una ubicación.", tz: "Horas en tu reloj",
+      cdmx: "Ciudad de México", nyc: "Nueva York", tokyo: "Tokio",
+      nextFull: "Próxima luna llena", noLocation: "Tu navegador no compartió una ubicación.", asking: "Esperando a que tu navegador comparta tu ubicación…", tz: "Horas en tu reloj",
     },
   };
   Kit.bar("dither-moon");
@@ -183,6 +185,9 @@
   function readout() {
     const info = moonInfo(new Date(), Kit.lang);
     const full = nextFullMoon().toLocaleDateString(Kit.lang, { month: "long", day: "numeric" });
+    const said = `${info.phase}|${info.lit}|${full}|${Kit.lang}`;
+    if ($("readout").dataset.said === said) return; // it's a live region: speak only when it changes
+    $("readout").dataset.said = said;
     $("readout").innerHTML = "";
     $("readout").append(
       Kit.h("b", { text: info.phase }),
@@ -201,9 +206,10 @@
     const days = Number($("days").value);
     const when = exact ?? new Date(Date.now() + days * 86_400_000);
     $("days-out").textContent = days > 0 ? `+${days}` : String(days);
-    if (days === 0) scrub.removeAttribute("date");
+    if (exact == null && days === 0) scrub.removeAttribute("date");
     else scrub.setAttribute("date", when.toISOString());
     $("when-date").textContent = when.toLocaleDateString(Kit.lang, { weekday: "long", month: "long", day: "numeric" });
+    $("days").setAttribute("aria-valuetext", $("when-date").textContent);
     document.querySelectorAll("#cycle button").forEach((b) => b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.days) - days) < 0.2)));
   }
   $("days").addEventListener("input", () => {
@@ -217,8 +223,13 @@
   });
   // the times are on the visitor's clock, whatever city is picked: say so
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  let noteKey = ""; // the note under the menu, kept as a key so it follows the language
+  const note = (k) => {
+    noteKey = k;
+    $("place-note").textContent = k === "tz" ? `${t("tz")} (${zone}).` : k ? t(k) : "";
+  };
   function setPlace(lat, lon) {
-    $("place-note").textContent = lat == null ? "" : `${t("tz")} (${zone}).`;
+    note(lat == null ? "" : "tz");
     if (lat == null) {
       scrub.removeAttribute("latitude");
       scrub.removeAttribute("longitude");
@@ -233,17 +244,19 @@
   }
   $("place").addEventListener("change", (e) => {
     const v = e.target.value;
-    $("place-note").textContent = "";
+    note("");
     if (v === "here") {
       const refused = () => {
-        $("place-note").textContent = t("noLocation");
         e.target.value = place;
+        note("noLocation");
       };
       if (!navigator.geolocation) return refused();
+      note("asking"); // the browser may be showing its prompt, which can wait forever
       navigator.geolocation.getCurrentPosition((pos) => {
+        if (e.target.value !== "here") return; // another place was picked while the browser asked
         place = "here";
         setPlace(pos.coords.latitude.toFixed(2), pos.coords.longitude.toFixed(2));
-      }, refused);
+      }, () => e.target.value === "here" && refused(), { timeout: 20_000 });
       return;
     }
     place = v;
@@ -252,7 +265,7 @@
   });
   Kit.onLang(() => {
     showDay();
-    if (scrub.hasAttribute("latitude")) $("place-note").textContent = `${t("tz")} (${zone}).`;
+    note(noteKey);
   });
 
   // the eight phases of the cycle around today, each at its moment
@@ -276,6 +289,7 @@
     if (days < $("days").min) $("days").min = Math.floor(days);
     if (days > $("days").max) $("days").max = Math.ceil(days);
   }
+  showDay(); // mark today's phase button, now that they exist
   Kit.onLang((l) =>
     names.forEach(([cap, when, k]) => {
       cap.textContent = `${moonInfo(when, l).phase}, ${when.toLocaleDateString(l, { month: "short", day: "numeric" })}`;
@@ -305,7 +319,7 @@ moonTimes(new Date(), 4.71, -74.07).rise;`);
   let state, panel;
   const pairs = () => [
     ["surface", state.surface, "nasa"],
-    ["seed", state.surface === "procedural" ? state.seed : 0, 0],
+    ["seed", state.seed, 0],
     ["drift", state.drift, "sway"],
     ["speed", state.speed, 1],
     ["pixel-size", state.pixel, "auto"],
@@ -324,7 +338,7 @@ moonTimes(new Date(), 4.71, -74.07).rise;`);
       .join("");
   state = Kit.controls($("controls"), [
     { key: "surface", label: { en: "Surface", es: "Superficie" }, type: "select", value: "nasa", options: [["nasa", { en: "NASA's map", es: "Mapa de la NASA" }], ["procedural", { en: "Invented", es: "Inventada" }]] },
-    { key: "seed", label: { en: "Seed (invented surface, stars)", es: "Semilla (superficie inventada, estrellas)" }, type: "range", min: 0, max: 40, value: 0 },
+    { key: "seed", label: { en: "Seed (stars, invented surface)", es: "Semilla (estrellas, superficie inventada)" }, type: "range", min: 0, max: 40, value: 0 },
     { key: "drift", label: { en: "Motion", es: "Movimiento" }, type: "select", value: "sway", options: [["sway", { en: "Sway", es: "Balanceo" }], ["spin", { en: "Spin", es: "Giro" }], ["none", { en: "Still", es: "Quieta" }]] },
     { key: "speed", label: { en: "Speed", es: "Velocidad" }, type: "range", min: 0.25, max: 4, step: 0.25, value: 1 },
     { key: "pixel", label: { en: "Pixel size", es: "Tamaño de píxel" }, type: "select", value: "auto", options: [["auto", "auto"], ["2", "2"], ["3", "3"], ["4", "4"], ["6", "6"]] },
@@ -344,7 +358,8 @@ moonTimes(new Date(), 4.71, -74.07).rise;`);
   });
   panel = Kit.codePanel($("code"), [
     { name: "HTML", mode: "html", code: () => `<dither-moon${Kit.attrs(pairs())}></dither-moon>` },
-    { name: "React", mode: "js", code: () => `<DitherMoon${jsx(pairs())} />` },
+    // the tag follows the page's language; the React component says English unless given lang
+    { name: "React", mode: "js", code: () => `<DitherMoon${jsx(pairs())}${state.info && Kit.lang === "es" ? ' lang="es"' : ""} />` },
   ]);
 </script>
 </body>
