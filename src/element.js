@@ -59,9 +59,11 @@ export class DitherMoonElement extends Base {
     clearInterval(this.timer);
   }
 
-  attributeChangedCallback() {
+  attributeChangedCallback(name, _, value) {
     if (!this.moon) return;
-    this.moon.update(this.#options());
+    // a removed attribute puts its option back to the default; options set through .moon.update() stay
+    const key = ATTRS[name];
+    this.moon.update({ ...this.#options(), ...(key && value == null ? { [key]: DEFAULTS[key] } : {}) });
     this.#refreshInfo();
   }
 
@@ -109,9 +111,8 @@ export class DitherMoonElement extends Base {
       else if (key === "interactive") o[key] = v !== "false";
       else o[key] = v;
     }
-    // every option is given, so a removed attribute goes back to its default
-    const { container, ...defaults } = DEFAULTS;
-    return { ...defaults, ...o };
+    // removed attributes go back to their defaults
+    return { date: null, color: null, label: null, ...o };
   }
 }
 

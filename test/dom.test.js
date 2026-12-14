@@ -34,14 +34,20 @@ test("<dither-moon> goes back to the default when an attribute is removed", asyn
   document.body.innerHTML = `<dither-moon surface="procedural" date="${DATE}" seed="7" stars="2" drift="spin"></dither-moon>`;
   const el = document.querySelector("dither-moon");
   await tick(20);
-  let last;
+  let sent = {}; // what the element has told the moon since now, added up
   const update = el.moon.update;
-  el.moon.update = (o) => update((last = "surface" in o ? o : last)); // skip the caption's label-only update
+  el.moon.update = (o) => update((sent = { ...sent, ...o }, o));
   for (const a of ["seed", "stars", "drift"]) el.removeAttribute(a);
-  assert.equal(last.seed, 0);
-  assert.equal(last.stars, 1);
-  assert.equal(last.drift, "sway");
-  assert.equal(last.surface, "procedural", "the attributes still set are kept");
+  assert.equal(sent.seed, 0);
+  assert.equal(sent.stars, 1);
+  assert.equal(sent.drift, "sway");
+  assert.equal(sent.surface, "procedural", "the attributes still set are kept");
+
+  sent = {};
+  el.moon.update({ relief: 3 }); // set from script, not by an attribute
+  sent = {};
+  el.setAttribute("speed", "2");
+  assert.equal("relief" in sent, false, "an option set from script survives other attribute changes");
   el.remove();
 });
 
