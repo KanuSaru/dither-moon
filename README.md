@@ -17,14 +17,14 @@ The surface is NASA's map of the Moon, so the real seas and craters show up, and
 ## Any web page
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/dither-moon@1/dist/dither-moon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dither-moon@2/dist/dither-moon.js"></script>
 
 <dither-moon style="width: 240px; color: #e7e2d6"></dither-moon>
 ```
 
 Size it with CSS `width`; it stays square. The pixels take the element's CSS `color`.
 
-That script is 49 KB, and 34 KB of it is NASA's map of the Moon. `dist/dither-moon.lite.js` (15 KB) leaves the map out: everything else works the same, but the surface is always the invented one (`surface="procedural"`, varied with `seed`), unless you pass your own map to `DitherMoon.createMoon`.
+That script is 49 KB, and 33 KB of it is NASA's map of the Moon, embedded so nothing is fetched from NASA.
 
 Add `info` to show the phase, how much is lit and the next full moon under it:
 
@@ -103,12 +103,12 @@ As attributes on the tag (`pixel-size="4"`), props in React (`pixelSize={4}`), o
 | `date` | now | The moment to show. Without it, the Moon stays current. |
 | `color` | CSS `color` | Pixel color. |
 | `pixel-size` | `auto` | Screen pixels per moon pixel. `auto` is 2 when small, else 3. |
-| `surface` | `nasa` | `nasa`, `procedural` (an invented moon; change it with `seed`), or your own map in JS. |
+| `surface` | `nasa` | `nasa`, or your own map in JS (see `mapSampler`). |
 | `drift` | `sway` | `sway` rocks gently, like the Moon's real libration, sped up. `spin` turns it. `none` holds still. |
 | `speed` | `1` | Drift speed. |
 | `stars` | `1` | Star density. `0` for none. |
 | `fps` | `9` | Frames per second. Low on purpose. |
-| `seed` | `0` | Changes the stars and the procedural surface. |
+| `seed` | `0` | Moves the stars around. |
 | `relief` | `1` | Crater relief at the shadow line. `0` for flat. |
 | `hemisphere` | `north` | `south` turns it the way it looks from the southern hemisphere. |
 | `motion` | `auto` | `auto` holds still for people who turn off motion. `always` or `never`. |
@@ -143,6 +143,10 @@ NASA's map is simplified before it's embedded: softened slightly, then pushed to
 ```bash
 python3 scripts/build-nasa-data.py lroc_color_poles_2k.jpg ldem_3_8bit.jpg
 ```
+
+## From 1.x
+
+2.0 draws only NASA's Moon. In the script tag, change `@1` to `@2`, and `dither-moon.lite.js` to `dither-moon.js`: the lite build is gone. `surface="procedural"` now gets NASA's map, and `seed` still moves the stars. `proceduralSampler` is no longer exported, so remove any import of it.
 
 ## Development
 

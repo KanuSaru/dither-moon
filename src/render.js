@@ -2,7 +2,7 @@
 // phase, textured, then ordered-dithered. Returns a small controller.
 
 import { moonPhase } from "./phase.js";
-import { hash, mapSampler, proceduralSampler } from "./surface.js";
+import { hash, mapSampler } from "./surface.js";
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const DEG = Math.PI / 180;
@@ -11,12 +11,12 @@ export const DEFAULTS = {
   date: null, // null = now, kept current
   color: null, // null = the canvas's CSS `color`
   pixelSize: "auto", // screen pixels per moon pixel; "auto" = 2 when small, else 3
-  surface: "nasa", // "nasa" | "procedural" | a map object (see mapSampler)
+  surface: "nasa", // "nasa" | a map object of your own (see mapSampler)
   drift: "sway", // "sway" (gentle libration-like wobble) | "spin" | "none"
   speed: 1,
   stars: 1, // star density; 0 = none
   fps: 9,
-  seed: 0, // varies the stars and the procedural surface
+  seed: 0, // varies where the stars are
   relief: 1, // crater relief strength when the surface has elevation; 0 = flat
   hemisphere: "north", // "south" shows the Moon the way it looks from the southern hemisphere
   motion: "auto", // "auto" respects prefers-reduced-motion; "always" | "never"
@@ -26,18 +26,18 @@ export const DEFAULTS = {
   container: null, // element whose width sets the size; default: the canvas's parent
 };
 
-/**
- * Load a named surface. "nasa" is loaded on demand, so it costs nothing until used.
- * dist/dither-moon.lite.js is built with __DITHER_MOON_LITE__ set, which leaves the map
- * out of it altogether: there "nasa" is the procedural moon.
- */
-async function resolveSurface(surface, seed, relief) {
+/** The surface: a map object as given, or NASA's map (any name), decoded once on first use. */
+async function resolveSurface(surface, relief) {
   if (surface && typeof surface === "object") return mapSampler(surface, 0.05 * relief);
-  if (!globalThis.__DITHER_MOON_LITE__ && surface === "nasa") {
-    const { loadNasaSurface } = await import("./nasa.js");
-    return mapSampler(await loadNasaSurface(), 0.05 * relief);
-  }
-  return proceduralSampler(seed);
+  const { loadNasaSurface } = await import("./nasa.js");
+  return mapSampler(await loadNasaSurface(), 0.05 * relief);
+}
+
+/** What's drawn if the map can't be decoded: an even disc, still lit at the right phase. */
+function plainSurface(mx, my, mz, out) {
+  out[0] = 0.8;
+  out[1] = 0;
+  out[2] = 0;
 }
 
 function parseColor(css) {
@@ -221,12 +221,12 @@ export function createMoon(canvas, options = {}) {
   }
 
   async function loadSurface() {
-    const key = typeof opts.surface === "object" ? opts.surface : `${opts.surface}|${opts.seed}|${opts.relief}`;
+    const key = typeof opts.surface === "object" ? opts.surface : `${opts.surface}|${opts.relief}`;
     if (key === surfaceKey) return;
     surfaceKey = key;
-    const next = await resolveSurface(opts.surface, opts.seed, Number(opts.relief) || 0).catch((err) => {
-      console.warn("dither-moon: surface failed to load, using the procedural one", err);
-      return proceduralSampler(opts.seed);
+    const next = await resolveSurface(opts.surface, Number(opts.relief) || 0).catch((err) => {
+      console.warn("dither-moon: the Moon's map failed to load, drawing a plain disc", err);
+      return plainSurface;
     });
     if (key !== surfaceKey || destroyed) return;
     sampler = next;

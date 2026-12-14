@@ -17,14 +17,14 @@ La superficie es el mapa de la Luna de la NASA, así que aparecen los mares y cr
 ## Cualquier página web
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/dither-moon@1/dist/dither-moon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dither-moon@2/dist/dither-moon.js"></script>
 
 <dither-moon style="width: 240px; color: #e7e2d6"></dither-moon>
 ```
 
 Dale tamaño con `width` en CSS; se mantiene cuadrada. Los píxeles toman el `color` CSS del elemento.
 
-Ese script pesa 49 KB, y 34 KB son el mapa de la Luna de la NASA. `dist/dither-moon.lite.js` (15 KB) lo deja fuera: todo lo demás funciona igual, pero la superficie siempre es la inventada (`surface="procedural"`, que cambia con `seed`), salvo que le pases tu propio mapa a `DitherMoon.createMoon`.
+Ese script pesa 49 KB, y 33 KB son el mapa de la Luna de la NASA, incrustado para que nada se descargue de la NASA.
 
 Agrega `info` para mostrar debajo la fase, cuánto está iluminada y la próxima luna llena:
 
@@ -103,12 +103,12 @@ Como atributos de la etiqueta (`pixel-size="4"`), props en React (`pixelSize={4}
 | `date` | ahora | El momento a mostrar. Sin ella, la Luna se mantiene al día. |
 | `color` | `color` de CSS | Color de los píxeles. |
 | `pixel-size` | `auto` | Píxeles de pantalla por píxel de luna. `auto` es 2 cuando es pequeña, si no 3. |
-| `surface` | `nasa` | `nasa`, `procedural` (una luna inventada; cámbiala con `seed`) o tu propio mapa en JS. |
+| `surface` | `nasa` | `nasa`, o tu propio mapa en JS (mira `mapSampler`). |
 | `drift` | `sway` | `sway` la mece suavemente, como la libración real de la Luna, acelerada. `spin` la hace girar. `none` la deja quieta. |
 | `speed` | `1` | Velocidad del movimiento. |
 | `stars` | `1` | Densidad de estrellas. `0` para ninguna. |
 | `fps` | `9` | Cuadros por segundo. Bajo a propósito. |
-| `seed` | `0` | Cambia las estrellas y la superficie procedural. |
+| `seed` | `0` | Cambia de lugar las estrellas. |
 | `relief` | `1` | Relieve de los cráteres en la línea de sombra. `0` para plana. |
 | `hemisphere` | `north` | `south` la gira como se ve desde el hemisferio sur. |
 | `motion` | `auto` | `auto` la deja quieta para quienes desactivan el movimiento. `always` o `never`. |
@@ -143,6 +143,10 @@ El mapa de la NASA se simplifica antes de incrustarlo: se suaviza un poco y lueg
 ```bash
 python3 scripts/build-nasa-data.py lroc_color_poles_2k.jpg ldem_3_8bit.jpg
 ```
+
+## Desde 1.x
+
+La 2.0 dibuja solo la Luna de la NASA. En la etiqueta script, cambia `@1` por `@2`, y `dither-moon.lite.js` por `dither-moon.js`: la versión lite ya no existe. `surface="procedural"` ahora recibe el mapa de la NASA, y `seed` sigue cambiando de lugar las estrellas. `proceduralSampler` ya no se exporta, así que quita cualquier import suyo.
 
 ## Desarrollo
 

@@ -119,7 +119,7 @@
         <div>
           <h3 data-t="anyPage">Any web page</h3>
           <div id="use-html" data-name="HTML" data-mode="html"></div>
-          <p data-t="lite">49 KB with NASA's map. dither-moon.lite.js is 15 KB and draws an invented moon instead.</p>
+          <p data-t="size">49 KB, NASA's map of the Moon included.</p>
         </div>
         <div>
           <h3>React</h3>
@@ -153,7 +153,7 @@
       days: "Days from now", place: "Rise and set times for", noPlace: "Nowhere in particular", here: "Where I am", now: "Back to now",
       cycleLabel: "This lunar cycle",
       playTitle: "Make it yours", playText: "Every option is an attribute. Change them here and copy the code.",
-      useTitle: "Use it", anyPage: "Any web page", lite: "49 KB with NASA's map. dither-moon.lite.js is 15 KB and draws an invented moon instead.",
+      useTitle: "Use it", anyPage: "Any web page", size: "49 KB, NASA's map of the Moon included.",
       react: "Client only; works in Next.js.", math: "Just the math", mathText: "Phase, light, next full moon, rise and set. No dependencies.",
       credit: "Moon surface from NASA's Scientific Visualization Studio, CGI Moon Kit (public domain).", made: "Made by",
       cdmx: "Mexico City", nyc: "New York", tokyo: "Tokyo",
@@ -166,7 +166,7 @@
       days: "Días desde hoy", place: "Salida y puesta en", noPlace: "Ningún lugar en particular", here: "Donde estoy", now: "Volver a ahora",
       cycleLabel: "Este ciclo lunar",
       playTitle: "Hazla tuya", playText: "Cada opción es un atributo. Cámbialas aquí y copia el código.",
-      useTitle: "Úsala", anyPage: "Cualquier página web", lite: "49 KB con el mapa de la NASA. dither-moon.lite.js pesa 15 KB y dibuja una luna inventada.",
+      useTitle: "Úsala", anyPage: "Cualquier página web", size: "49 KB, con el mapa de la Luna de la NASA incluido.",
       react: "Solo en el cliente; funciona en Next.js.", math: "Solo las cuentas", mathText: "Fase, luz, próxima luna llena, salida y puesta. Sin dependencias.",
       credit: "Superficie de la Luna del Scientific Visualization Studio de la NASA, CGI Moon Kit (dominio público).", made: "Hecho por",
       cdmx: "Ciudad de México", nyc: "Nueva York", tokyo: "Tokio",
@@ -297,7 +297,7 @@
   );
 
   // ---- use it
-  Kit.codePanel($("use-html"), `<script src="https://cdn.jsdelivr.net/npm/dither-moon@1/dist/dither-moon.js"><\/script>
+  Kit.codePanel($("use-html"), `<script src="https://cdn.jsdelivr.net/npm/dither-moon@2/dist/dither-moon.js"><\/script>
 <dither-moon info></dither-moon>`);
   Kit.codePanel($("use-react"), `import { DitherMoon } from "dither-moon/react";
 
@@ -324,12 +324,11 @@ moonTimes(new Date(), 4.71, -74.07).rise;`);
   };
   const pairs = () => [
     ["date", state.days ? day(state.days) : "", ""],
-    ["surface", state.surface, "nasa"],
-    ["seed", state.seed, 0],
     ["drift", state.drift, "sway"],
     ["speed", state.speed, 1],
     ["pixel-size", state.pixel, "auto"],
     ["stars", state.stars, 1],
+    ["seed", state.seed, 0],
     ["relief", state.relief, 1],
     ["hemisphere", state.hemisphere, "north"],
     ["color", state.color, ""],
@@ -344,12 +343,11 @@ moonTimes(new Date(), 4.71, -74.07).rise;`);
       .join("");
   state = Kit.controls($("controls"), [
     { key: "days", label: { en: "Days from now (the phase)", es: "Días desde hoy (la fase)" }, type: "range", min: -15, max: 15, step: 1, value: 0 },
-    { key: "surface", label: { en: "Surface", es: "Superficie" }, type: "select", value: "nasa", options: [["nasa", { en: "NASA's map", es: "Mapa de la NASA" }], ["procedural", { en: "Invented", es: "Inventada" }]] },
-    { key: "seed", label: { en: "Seed (stars, invented surface)", es: "Semilla (estrellas, superficie inventada)" }, type: "range", min: 0, max: 40, value: 0 },
     { key: "drift", label: { en: "Motion", es: "Movimiento" }, type: "select", value: "sway", options: [["sway", { en: "Sway", es: "Balanceo" }], ["spin", { en: "Spin", es: "Giro" }], ["none", { en: "Still", es: "Quieta" }]] },
     { key: "speed", label: { en: "Speed", es: "Velocidad" }, type: "range", min: 0.25, max: 4, step: 0.25, value: 1 },
     { key: "pixel", label: { en: "Pixel size", es: "Tamaño de píxel" }, type: "select", value: "auto", options: [["auto", "auto"], ["2", "2"], ["3", "3"], ["4", "4"], ["6", "6"]] },
     { key: "stars", label: { en: "Stars", es: "Estrellas" }, type: "range", min: 0, max: 3, step: 0.5, value: 1 },
+    { key: "seed", label: { en: "Seed (where the stars are)", es: "Semilla (dónde están las estrellas)" }, type: "range", min: 0, max: 40, value: 0 },
     { key: "relief", label: { en: "Crater relief", es: "Relieve de cráteres" }, type: "range", min: 0, max: 3, step: 0.5, value: 1 },
     { key: "hemisphere", label: { en: "Seen from", es: "Vista desde" }, type: "select", value: "north", options: [["north", { en: "The north", es: "El norte" }], ["south", { en: "The south", es: "El sur" }]] },
     { key: "color", label: { en: "Color", es: "Color" }, type: "swatches", value: "", options: COLORS },

@@ -61,7 +61,7 @@ export interface MoonOptions {
   /** Screen pixels per moon pixel. Default "auto": 2 when narrow, else 3. */
   pixelSize?: number | "auto";
   /** Default "nasa". */
-  surface?: "nasa" | "procedural" | MoonMap;
+  surface?: "nasa" | MoonMap;
   /** Default "sway", a gentle libration-like wobble. */
   drift?: "sway" | "spin" | "none";
   /** Drift speed multiplier. Default 1. */
@@ -70,7 +70,7 @@ export interface MoonOptions {
   stars?: number;
   /** Frames per second while moving. Default 9. */
   fps?: number;
-  /** Varies the stars and the procedural surface. Default 0. */
+  /** Varies where the stars are. Default 0. */
   seed?: number;
   /** Crater relief strength when the surface has elevation; 0 = flat. Default 1. */
   relief?: number;
@@ -109,7 +109,6 @@ export declare function mapSampler(
   map: MoonMap,
   reliefScale?: number,
 ): (x: number, y: number, z: number, out: number[]) => void;
-export declare function proceduralSampler(seed?: number): (x: number, y: number, z: number, out: number[]) => void;
 
 export declare class DitherMoonElement extends HTMLElement {
   readonly phase: MoonPhase | undefined;

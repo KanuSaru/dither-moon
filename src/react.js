@@ -36,7 +36,7 @@ export function DitherMoon({
   const canvas = useRef(null);
   const moon = useRef(null);
   const time = date == null ? null : new Date(date).getTime();
-  // a map object is passed through as is; names ("nasa", "procedural") are compared by value
+  // a map object is passed through as is; a name ("nasa") is compared by value
   const surfaceObj = surface && typeof surface === "object" ? surface : null;
   const surfaceName = typeof surface === "string" ? surface : "nasa";
   const opts = { color, pixelSize, drift, speed, stars, fps, seed, relief, hemisphere, motion, label, interactive, settle };
