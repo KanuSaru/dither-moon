@@ -182,17 +182,22 @@
   // ---- any night
   const scrub = $("scrub");
   let place = "";
+  let exact = null; // a phase button's own moment; the slider only rounds to it
   function showDay() {
     const days = Number($("days").value);
-    const when = new Date(Date.now() + days * 86_400_000);
+    const when = exact ?? new Date(Date.now() + days * 86_400_000);
     $("days-out").textContent = days > 0 ? `+${days}` : String(days);
     if (days === 0) scrub.removeAttribute("date");
     else scrub.setAttribute("date", when.toISOString());
     $("when-date").textContent = when.toLocaleDateString(Kit.lang, { weekday: "long", month: "long", day: "numeric" });
     document.querySelectorAll("#cycle button").forEach((b) => b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.days) - days) < 0.2)));
   }
-  $("days").addEventListener("input", showDay);
+  $("days").addEventListener("input", () => {
+    exact = null;
+    showDay();
+  });
   $("now").addEventListener("click", () => {
+    exact = null;
     $("days").value = 0;
     showDay();
   });
@@ -244,10 +249,14 @@
     names.push([cap, when, k]);
     const b = Kit.h("button", { type: "button", "data-days": days }, moon, cap);
     b.addEventListener("click", () => {
-      $("days").value = Math.max(-15, Math.min(15, days));
+      exact = when;
+      $("days").value = days;
       showDay();
     });
     cycle.append(b);
+    // the slider reaches every phase of the cycle
+    if (days < $("days").min) $("days").min = Math.floor(days);
+    if (days > $("days").max) $("days").max = Math.ceil(days);
   }
   Kit.onLang((l) =>
     names.forEach(([cap, when, k]) => {
