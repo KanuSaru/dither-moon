@@ -208,9 +208,13 @@
     if (lat == null) {
       scrub.removeAttribute("latitude");
       scrub.removeAttribute("longitude");
+      scrub.removeAttribute("hemisphere");
     } else {
       scrub.setAttribute("latitude", lat);
       scrub.setAttribute("longitude", lon);
+      // south of the equator the Moon is seen the other way up
+      if (Number(lat) < 0) scrub.setAttribute("hemisphere", "south");
+      else scrub.removeAttribute("hemisphere");
     }
   }
   $("place").addEventListener("change", (e) => {
