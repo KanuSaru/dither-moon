@@ -43,7 +43,7 @@ Dale un lugar y también dice cuándo sale y se pone la Luna ahí hoy, en la zon
 <!-- … · Se pone 6:31 · sale 18:46 -->
 ```
 
-El texto usa la fuente y el color de la página. Sin `lang` sigue el idioma de la página (inglés o español). Dale estilo con `dither-moon::part(info) { … }`.
+El texto usa la fuente y el color de la página, o los de la etiqueta: `<dither-moon info style="font-family: Georgia, serif">`. Sin `lang` sigue el idioma de la página (inglés o español). Dale estilo con `dither-moon::part(info) { … }`.
 
 ## React
 

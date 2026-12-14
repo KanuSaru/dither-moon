@@ -43,7 +43,7 @@ Give it a place and it also says when the Moon rises and sets there today, in th
 <!-- … · Rises 6:46 PM · sets 6:31 AM -->
 ```
 
-The caption uses the page's font and color. Without `lang` it follows the page's language (English or Spanish). Style it with `dither-moon::part(info) { … }`.
+The caption uses the page's font and color, or the tag's own: `<dither-moon info style="font-family: Georgia, serif">`. Without `lang` it follows the page's language (English or Spanish). Style it with `dither-moon::part(info) { … }`.
 
 ## React
 

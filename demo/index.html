@@ -30,9 +30,11 @@
   .when { display: grid; gap: 1rem; }
   .when .date { font: 700 1.125rem var(--mono); }
   .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.5rem; margin-top: 1.5rem; }
-  .row button { display: grid; gap: 0.5rem; justify-items: center; padding: 0.75rem 0.5rem; font: 0.75rem/1.35 var(--mono); color: var(--ash); background: var(--panel); border: 1px solid var(--rule); cursor: pointer; }
-  .row button:hover, .row button[aria-pressed="true"] { color: var(--bone); border-color: var(--bone); }
-  .row dither-moon { width: 4.5rem; pointer-events: none; }
+  .row .phase { display: grid; gap: 0.5rem; justify-items: center; align-content: start; padding: 0.75rem 0.5rem; background: var(--panel); border: 1px solid var(--rule); }
+  .row .phase:hover, .row .phase:has([aria-pressed="true"]) { border-color: var(--bone); }
+  .row button { padding: 0; font: 0.75rem/1.35 var(--mono); color: var(--ash); background: none; border: 0; cursor: pointer; text-align: center; }
+  .row .phase:hover button, .row button[aria-pressed="true"] { color: var(--bone); }
+  .row dither-moon { width: 4.5rem; cursor: grab; }
   .play-moon { width: min(100%, 26rem); }
   .uses { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; max-width: 48rem; }
   .uses h3 { margin: 0 0 0.6rem; font: 700 1rem var(--mono); }
@@ -275,16 +277,20 @@
   for (let k = 0; k < 8; k++) {
     const when = k === 0 ? start : nextPhase(k / 8, start);
     const days = Math.round(((when - Date.now()) / 86_400_000) * 4) / 4;
-    const moon = Kit.h("dither-moon", { date: when.toISOString(), stars: "0", drift: "none", interactive: "false", "aria-hidden": "true" });
-    const cap = Kit.h("span");
-    names.push([cap, when, k]);
-    const b = Kit.h("button", { type: "button", "data-days": days }, moon, cap);
-    b.addEventListener("click", () => {
+    // each moon can be turned by dragging, like any other; its caption (or a plain click on it) picks the day
+    const moon = Kit.h("dither-moon", { date: when.toISOString(), stars: "0", drift: "none" });
+    const b = Kit.h("button", { type: "button", "data-days": days });
+    names.push([b, when, k]);
+    const pick = () => {
       exact = when;
       $("days").value = days;
       showDay();
-    });
-    cycle.append(b);
+    };
+    b.addEventListener("click", pick);
+    let down = null;
+    moon.addEventListener("pointerdown", (e) => (down = [e.clientX, e.clientY]));
+    moon.addEventListener("click", (e) => down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5 && pick());
+    cycle.append(Kit.h("div", { class: "phase" }, moon, b));
     // the slider reaches every phase of the cycle
     if (days < $("days").min) $("days").min = Math.floor(days);
     if (days > $("days").max) $("days").max = Math.ceil(days);
@@ -334,12 +340,14 @@ moonTimes(new Date(), 4.71, -74.07).rise;`);
     ["color", state.color, ""],
     ["info", state.info, false],
     ["interactive", state.interactive ? true : "false", true],
+    // the caption takes the font of the tag, like any text
+    ["style", state.font ? `font-family: ${state.font}` : "", ""],
   ];
   const camel = (k) => k.replace(/-(\w)/g, (_, c) => c.toUpperCase());
   const jsx = (list) =>
     list
       .filter(([, v, def]) => v !== def && v !== "" && v !== false)
-      .map(([k, v]) => (v === true ? ` ${k}` : v === "false" ? ` ${camel(k)}={false}` : typeof v === "number" || /^\d+(\.\d+)?$/.test(v) ? ` ${camel(k)}={${v}}` : ` ${camel(k)}="${v}"`))
+      .map(([k, v]) => (k === "style" ? ` style={{ fontFamily: "${state.font}" }}` : v === true ? ` ${k}` : v === "false" ? ` ${camel(k)}={false}` : typeof v === "number" || /^\d+(\.\d+)?$/.test(v) ? ` ${camel(k)}={${v}}` : ` ${camel(k)}="${v}"`))
       .join("");
   state = Kit.controls($("controls"), [
     { key: "days", label: { en: "Days from now (the phase)", es: "Días desde hoy (la fase)" }, type: "range", min: -15, max: 15, step: 1, value: 0 },
@@ -352,6 +360,7 @@ moonTimes(new Date(), 4.71, -74.07).rise;`);
     { key: "hemisphere", label: { en: "Seen from", es: "Vista desde" }, type: "select", value: "north", options: [["north", { en: "The north", es: "El norte" }], ["south", { en: "The south", es: "El sur" }]] },
     { key: "color", label: { en: "Color", es: "Color" }, type: "swatches", value: "", options: COLORS },
     { key: "info", label: { en: "Caption", es: "Texto" }, type: "check", value: false },
+    { key: "font", label: { en: "Caption font", es: "Fuente del texto" }, type: "select", value: "", options: [["", { en: "The page's", es: "La de la página" }], ["Georgia, serif", { en: "Serif", es: "Serif" }], ["ui-monospace, monospace", { en: "Monospace", es: "Monoespaciada" }]] },
     { key: "interactive", label: { en: "Drag to turn", es: "Arrastrar para girar" }, type: "check", value: true },
   ], (s) => {
     state = s;
