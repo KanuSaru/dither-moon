@@ -22,8 +22,8 @@ on:
 
 env:
   RELEASE_DAY: '2026-12-22'
-  RELEASE_BRANCH: 'release/1.4.0'
-  VERSION: '1.4.0'
+  RELEASE_BRANCH: 'release/2.0.0'
+  VERSION: '2.0.0'
 
 permissions:
   contents: read
