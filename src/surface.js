@@ -53,7 +53,7 @@ export function mapSampler(map, reliefScale = 0.05) {
   };
 }
 
-// ---------------------------------------------------------------- procedural
+// ---------------------------------------------------------------- stars
 
 function hash(x, y, z) {
   let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1440662683);
@@ -62,44 +62,4 @@ function hash(x, y, z) {
   return (h >>> 0) / 4294967295;
 }
 
-function noise(x, y, z) {
-  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
-  const xf = x - xi, yf = y - yi, zf = z - zi;
-  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
-  const c = (dx, dy, dz) => hash(xi + dx, yi + dy, zi + dz);
-  const lerp = (a, b, t) => a + (b - a) * t;
-  return lerp(
-    lerp(lerp(c(0, 0, 0), c(1, 0, 0), u), lerp(c(0, 1, 0), c(1, 1, 0), u), v),
-    lerp(lerp(c(0, 0, 1), c(1, 0, 1), u), lerp(c(0, 1, 1), c(1, 1, 1), u), v),
-    w,
-  );
-}
-
-function fbm(x, y, z) {
-  let sum = 0, amp = 0.5, f = 1;
-  for (let o = 0; o < 3; o++) {
-    sum += amp * noise(x * f, y * f, z * f);
-    f *= 2.03;
-    amp *= 0.5;
-  }
-  return sum;
-}
-
-const smooth = (a, b, x) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
-
 export { hash };
-
-/** An invented moon: noise "seas" and grain, different for every seed. */
-export function proceduralSampler(seed = 0) {
-  const ox = hash(seed, 11, 3) * 100, oy = hash(seed, 5, 17) * 100, oz = hash(seed, 23, 7) * 100;
-  return function sample(mx, my, mz, out) {
-    const maria = smooth(0.44, 0.6, fbm(mx * 1.5 + ox, my * 1.5 + oy, mz * 1.5 + oz));
-    const grain = noise(mx * 9 + ox, my * 9 + oy, mz * 9 + oz);
-    out[0] = (0.95 - 0.42 * maria) * (0.82 + 0.3 * grain);
-    out[1] = 0;
-    out[2] = 0;
-  };
-}

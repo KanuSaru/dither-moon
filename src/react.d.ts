@@ -10,6 +10,9 @@ export interface DitherMoonProps extends Omit<MoonOptions, "date" | "container">
   info?: boolean;
   /** Caption language: "en" (default) or "es". */
   lang?: string;
+  /** With info, also when the Moon rises and sets here today (in a <span class="dither-moon-times">). North and east positive. */
+  latitude?: number;
+  longitude?: number;
 }
 
 export declare function DitherMoon(props: DitherMoonProps): ReactElement;
